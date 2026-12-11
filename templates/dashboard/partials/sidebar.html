@@ -1,0 +1,109 @@
+<aside class="dashboard-sidebar" aria-label="Dashboard Navigation">
+    <a href="{% url 'dashboard:index' %}" class="sidebar-brand">
+        <span class="vk-logo-badge">
+            <span class="vk-logo-inner">VK</span>
+        </span>
+        <span class="sidebar-brand-text">
+            <span class="d-block fw-bold lh-sm text-white">Vishal Admin</span>
+            <small class="text-info" style="font-size: 0.72rem;">Portfolio CMS</small>
+        </span>
+    </a>
+
+    <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Main</div>
+        <a href="{% url 'dashboard:index' %}"
+           class="sidebar-link {% if active_nav == 'overview' %}active{% endif %}">
+            <span class="sidebar-link-main">
+                <i class="bi bi-speedometer2"></i>
+                <span class="sidebar-link-text">Dashboard Overview</span>
+            </span>
+        </a>
+
+        <div class="sidebar-section-label">Portfolio Content</div>
+        <a href="{% url 'dashboard:profile' %}"
+           class="sidebar-link {% if active_nav == 'profile' %}active{% endif %}">
+            <span class="sidebar-link-main">
+                <i class="bi bi-person-badge"></i>
+                <span class="sidebar-link-text">Profile &amp; Resume</span>
+            </span>
+        </a>
+        <a href="{% url 'dashboard:education_list' %}"
+           class="sidebar-link {% if active_nav == 'education' %}active{% endif %}">
+            <span class="sidebar-link-main">
+                <i class="bi bi-mortarboard"></i>
+                <span class="sidebar-link-text">Education</span>
+            </span>
+        </a>
+        <a href="{% url 'dashboard:skills_list' %}"
+           class="sidebar-link {% if active_nav == 'skills' %}active{% endif %}">
+            <span class="sidebar-link-main">
+                <i class="bi bi-lightning-charge"></i>
+                <span class="sidebar-link-text">Skills</span>
+            </span>
+        </a>
+        <a href="{% url 'dashboard:career_roles_list' %}"
+           class="sidebar-link {% if active_nav == 'career_roles' %}active{% endif %}">
+            <span class="sidebar-link-main">
+                <i class="bi bi-person-workspace"></i>
+                <span class="sidebar-link-text">Career Roles</span>
+            </span>
+        </a>
+        <a href="{% url 'dashboard:internships_list' %}"
+           class="sidebar-link {% if active_nav == 'internships' %}active{% endif %}">
+            <span class="sidebar-link-main">
+                <i class="bi bi-briefcase"></i>
+                <span class="sidebar-link-text">Internships</span>
+            </span>
+        </a>
+        <a href="{% url 'dashboard:projects_list' %}"
+           class="sidebar-link {% if active_nav == 'projects' %}active{% endif %}">
+            <span class="sidebar-link-main">
+                <i class="bi bi-folder2-open"></i>
+                <span class="sidebar-link-text">Projects</span>
+            </span>
+        </a>
+        <a href="{% url 'dashboard:experience_list' %}"
+           class="sidebar-link {% if active_nav == 'experience' %}active{% endif %}">
+            <span class="sidebar-link-main">
+                <i class="bi bi-building"></i>
+                <span class="sidebar-link-text">Experience</span>
+            </span>
+        </a>
+        <a href="{% url 'dashboard:certifications_list' %}"
+           class="sidebar-link {% if active_nav == 'certifications' %}active{% endif %}">
+            <span class="sidebar-link-main">
+                <i class="bi bi-award"></i>
+                <span class="sidebar-link-text">Certifications</span>
+            </span>
+        </a>
+        <a href="{% url 'dashboard:social_links_list' %}"
+           class="sidebar-link {% if active_nav == 'social_links' %}active{% endif %}">
+            <span class="sidebar-link-main">
+                <i class="bi bi-share"></i>
+                <span class="sidebar-link-text">Social Links</span>
+            </span>
+        </a>
+
+        <div class="sidebar-section-label">Inbox</div>
+        <a href="{% url 'dashboard:messages_list' %}"
+           class="sidebar-link {% if active_nav == 'messages' %}active{% endif %}">
+            <span class="sidebar-link-main">
+                <i class="bi bi-envelope"></i>
+                <span class="sidebar-link-text">Contact Messages</span>
+            </span>
+            {% if unread_messages_count %}
+                <span class="badge rounded-pill text-bg-danger sidebar-link-badge">{{ unread_messages_count }}</span>
+            {% endif %}
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <form method="post" action="{% url 'dashboard:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-info btn-sm w-100 d-flex align-items-center justify-content-center gap-2 rounded-pill">
+                <i class="bi bi-box-arrow-right"></i>
+                <span class="sidebar-link-text">Logout</span>
+            </button>
+        </form>
+    </div>
+</aside>

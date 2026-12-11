@@ -1,0 +1,113 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Contact Messages{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-1">Contact Messages Inbox</h2>
+        <p class="text-secondary small mb-0">View, mark read/unread, or delete messages submitted from your public portfolio.</p>
+    </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="dash-card p-3 mb-4">
+    <form method="get" action="{% url 'dashboard:messages_list' %}" class="row g-2 align-items-center">
+        <div class="col-12 col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-secondary border-opacity-25"><i class="bi bi-search text-info"></i></span>
+                <input type="search"
+                       name="q"
+                       value="{{ search_query }}"
+                       class="form-control"
+                       placeholder="Search sender, email, subject, or message...">
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <select name="status" class="form-select">
+                <option value="">All Messages</option>
+                <option value="unread" {% if status_filter == 'unread' %}selected{% endif %}>Unread Only</option>
+                <option value="read" {% if status_filter == 'read' %}selected{% endif %}>Read Only</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-auto d-flex gap-2">
+            <button type="submit" class="btn btn-outline-info">Apply</button>
+            {% if search_query or status_filter %}
+                <a href="{% url 'dashboard:messages_list' %}" class="btn btn-outline-secondary">Reset</a>
+            {% endif %}
+        </div>
+        <div class="col-12 col-md text-md-end small text-secondary">
+            {{ total_count }} message{{ total_count|pluralize }}
+        </div>
+    </form>
+</div>
+
+<div class="dash-card p-3">
+    {% if page_obj.object_list %}
+        <div class="table-responsive">
+            <table class="table dash-table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Sender</th>
+                        <th>Subject &amp; Preview</th>
+                        <th>Received</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for msg in page_obj.object_list %}
+                        <tr class="{% if not msg.is_read %}message-unread{% endif %}">
+                            <td>
+                                {% if msg.is_read %}
+                                    <span class="badge text-bg-secondary">Read</span>
+                                {% else %}
+                                    <span class="badge text-bg-danger">Unread</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ msg.name }}</div>
+                                <div class="small text-secondary">{{ msg.email }}</div>
+                            </td>
+                            <td>
+                                <a href="{% url 'dashboard:message_detail' msg.pk %}" class="text-decoration-none fw-medium text-info d-block">
+                                    {{ msg.subject }}
+                                </a>
+                                <div class="small text-secondary">{{ msg.message|truncatechars:80 }}</div>
+                            </td>
+                            <td class="small text-secondary text-nowrap">{{ msg.created_at|date:"d M Y, h:i A" }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'dashboard:message_detail' msg.pk %}" class="btn btn-outline-info btn-sm me-1">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                                <form method="post" action="{% url 'dashboard:message_toggle_read' msg.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm me-1">
+                                        {% if msg.is_read %}Mark Unread{% else %}Mark Read{% endif %}
+                                    </button>
+                                </form>
+                                <button type="button"
+                                        class="btn btn-outline-danger btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#confirmDeleteModal"
+                                        data-delete-url="{% url 'dashboard:message_delete' msg.pk %}"
+                                        data-delete-label="message from {{ msg.name }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'dashboard/partials/pagination.html' %}
+    {% else %}
+        <div class="empty-state-box">
+            <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
+            <h3 class="h6 fw-bold mb-1">No contact messages found</h3>
+            <p class="small mb-0">Visitor messages submitted on your public portfolio will appear here.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

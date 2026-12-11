@@ -1,0 +1,136 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-1">{{ page_title }}</h2>
+        <p class="text-secondary small mb-0">{{ subtitle }}</p>
+    </div>
+    <a href="{{ create_url }}" class="btn btn-dash-primary rounded-pill px-3">
+        <i class="bi bi-plus-lg me-1"></i>Add {{ title_singular }}
+    </a>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="dash-card p-3 mb-4">
+    <form method="get" action="{{ list_url }}" class="row g-2 align-items-center">
+        <div class="col-12 col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-secondary border-opacity-25"><i class="bi bi-search text-info"></i></span>
+                <input type="search"
+                       name="q"
+                       value="{{ search_query }}"
+                       class="form-control"
+                       placeholder="Search {{ page_title|lower }}...">
+            </div>
+        </div>
+
+        {% if filter_param %}
+            <div class="col-12 col-md-3">
+                <select name="{{ filter_param }}" class="form-select">
+                    <option value="">{{ filter_label }}</option>
+                    {% for val, label in filter_choices %}
+                        <option value="{{ val }}" {% if filter_value == val|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endif %}
+
+        <div class="col-12 col-md-auto d-flex gap-2">
+            <button type="submit" class="btn btn-outline-info">Apply</button>
+            {% if search_query or filter_value %}
+                <a href="{{ list_url }}" class="btn btn-outline-secondary">Reset</a>
+            {% endif %}
+        </div>
+
+        <div class="col-12 col-md text-md-end small text-secondary">
+            {{ total_count }} record{{ total_count|pluralize }}
+        </div>
+    </form>
+</div>
+
+<!-- Data Table -->
+<div class="dash-card p-3">
+    {% if rows %}
+        <div class="table-responsive">
+            <table class="table dash-table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        {% for col in columns %}
+                            <th>{{ col }}</th>
+                        {% endfor %}
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            {% for cell in row.cells %}
+                                <td>
+                                    {% if cell.type == 'image' %}
+                                        {% if cell.url %}
+                                            <img src="{{ cell.url }}" alt="" class="table-thumb rounded border object-fit-cover">
+                                        {% else %}
+                                            <span class="table-thumb-placeholder rounded border d-inline-flex align-items-center justify-content-center text-info">
+                                                <i class="bi {{ cell.fallback_icon }}"></i>
+                                            </span>
+                                        {% endif %}
+                                    {% elif cell.type == 'badge' %}
+                                        <span class="badge text-bg-{{ cell.color }}">{{ cell.text }}</span>
+                                    {% elif cell.type == 'link' %}
+                                        <a href="{{ cell.url }}" target="_blank" rel="noopener noreferrer" class="small text-info text-decoration-none">
+                                            {{ cell.label|truncatechars:35 }} <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                        </a>
+                                    {% elif cell.type == 'links' %}
+                                        {% if cell.items %}
+                                            <div class="d-flex flex-wrap gap-1">
+                                                {% for label, url in cell.items %}
+                                                    <a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm py-0 px-2">
+                                                        {{ label }}
+                                                    </a>
+                                                {% endfor %}
+                                            </div>
+                                        {% else %}
+                                            <span class="text-secondary">&mdash;</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <div class="fw-medium">{{ cell.text }}</div>
+                                        {% if cell.subtext %}
+                                            <div class="small text-secondary">{{ cell.subtext|truncatechars:70 }}</div>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                            <td class="text-end text-nowrap">
+                                <a href="{{ row.edit_url }}" class="btn btn-outline-info btn-sm me-1" title="Edit">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </a>
+                                <button type="button"
+                                        class="btn btn-outline-danger btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#confirmDeleteModal"
+                                        data-delete-url="{{ row.delete_url }}"
+                                        data-delete-label="{{ row.obj }}">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'dashboard/partials/pagination.html' %}
+    {% else %}
+        <div class="empty-state-box">
+            <div class="empty-state-icon"><i class="bi bi-folder-x"></i></div>
+            <h3 class="h6 fw-bold mb-1">No {{ title_singular|lower }} records found</h3>
+            <p class="small mb-3">Add your real portfolio details using the button below.</p>
+            <a href="{{ create_url }}" class="btn btn-dash-primary btn-sm rounded-pill px-3">
+                <i class="bi bi-plus-lg me-1"></i>Add {{ title_singular }}
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

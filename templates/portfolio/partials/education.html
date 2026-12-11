@@ -1,0 +1,59 @@
+{% if educations %}
+<section id="education" class="portfolio-section section-surface-white">
+    <div class="container portfolio-container">
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-4 reveal-up">
+                <div class="section-header-editorial mb-0">
+                    <span class="section-eyebrow">03 / Academic Timeline</span>
+                    <h2 class="section-heading-editorial">Education</h2>
+                    <p class="section-lead-editorial">Formal computer science studies and academic milestones.</p>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="edu-timeline" id="eduTimeline">
+                    {% for edu in educations %}
+                        <article class="edu-timeline-item {% if edu.status == 'pursuing' %}edu-timeline-item--pursuing{% endif %} {% if forloop.counter|divisibleby:2 %}reveal-left{% else %}reveal-right{% endif %}">
+                            <span class="edu-timeline-dot" aria-hidden="true"></span>
+                            <div class="edu-entry-card">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                    {% if edu.start_year or edu.end_year %}
+                                        <span class="edu-year-label tabular-nums">
+                                            {% if edu.start_year %}{{ edu.start_year }}{% endif %}
+                                            {% if edu.start_year and edu.end_year %} &ndash; {% endif %}
+                                            {% if edu.end_year %}{{ edu.end_year }}{% elif edu.status == 'pursuing' %} &ndash; Present{% endif %}
+                                        </span>
+                                    {% endif %}
+
+                                    <span class="status-badge {% if edu.status == 'pursuing' %}status-badge--teal{% else %}status-badge--neutral{% endif %}">
+                                        {% if edu.status == 'pursuing' %}
+                                            <span class="status-dot-teal" aria-hidden="true"></span>
+                                        {% endif %}
+                                        {{ edu.get_status_display }}
+                                    </span>
+                                </div>
+
+                                <h3 class="h5 fw-bold mb-1">{{ edu.degree }}</h3>
+                                <p class="fw-semibold mb-2" style="color: var(--color-royal);">{{ edu.institution }}</p>
+
+                                <div class="d-flex flex-wrap align-items-center gap-3 small text-secondary">
+                                    {% if edu.location %}
+                                        <span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ edu.location }}</span>
+                                    {% endif %}
+                                    {% if edu.grade_value %}
+                                        <span class="edu-grade-pill">{{ edu.grade_label|default:"Grade" }}: {{ edu.grade_value }}</span>
+                                    {% endif %}
+                                </div>
+
+                                {% if edu.description %}
+                                    <p class="small text-secondary mt-3 mb-0">{{ edu.description }}</p>
+                                {% endif %}
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}

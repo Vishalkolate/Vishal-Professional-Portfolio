@@ -1,0 +1,405 @@
+/* ==========================================================================
+   Vishal Kolate Portfolio + Custom Dashboard – Purple-Violet Design System
+   ========================================================================== */
+
+:root {
+    /* Purple-Violet Brand Color System */
+    --vk-bg-main: #10091F;
+    --vk-bg-secondary: #170D2B;
+    --vk-bg-card: #211339;
+    --vk-bg-card-elevated: #281744;
+    --vk-purple: #8B5CF6;
+    --vk-purple-hover: #7C3AED;
+    --vk-violet: #A855F7;
+    --vk-violet-light: #C084FC;
+    --vk-pink-accent: #E879F9;
+    --vk-text-main: #F8FAFC;
+    --vk-text-secondary: #B8AFC9;
+    --vk-border: rgba(192, 132, 252, 0.16);
+    --vk-border-hover: rgba(192, 132, 252, 0.38);
+
+    /* Subtle Ambient Lighting & Tints */
+    --vk-purple-soft: rgba(139, 92, 246, 0.14);
+    --vk-violet-soft: rgba(168, 85, 247, 0.14);
+    --vk-pink-soft: rgba(232, 121, 249, 0.10);
+    --vk-ambient-purple: rgba(139, 92, 246, 0.18);
+    --vk-ambient-pink: rgba(232, 121, 249, 0.11);
+
+    /* Typography */
+    --vk-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --vk-font-display: 'Manrope', 'Inter', system-ui, sans-serif;
+    --vk-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Spacing, Radii & Elevation */
+    --vk-radius-sm: 8px;
+    --vk-radius-md: 12px;
+    --vk-radius-lg: 16px;
+    --vk-radius-xl: 20px;
+    --vk-radius-pill: 9999px;
+
+    --vk-shadow-xs: 0 2px 6px rgba(6, 3, 14, 0.28);
+    --vk-shadow-sm: 0 8px 20px -4px rgba(6, 3, 14, 0.42);
+    --vk-shadow-md: 0 18px 38px -10px rgba(6, 3, 14, 0.56);
+    --vk-shadow-lg: 0 28px 60px -14px rgba(5, 2, 12, 0.72);
+    --vk-shadow-violet: 0 14px 32px -10px rgba(139, 92, 246, 0.34);
+
+    /* Motion Timing Tokens */
+    --vk-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --vk-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --vk-duration-fast: 160ms;
+    --vk-duration-base: 260ms;
+    --vk-duration-slow: 540ms;
+}
+
+/* ==========================================================================
+   Reusable Purple-Violet Surface, Button, Card & Divider Primitives
+   ========================================================================== */
+
+.vk-surface-main {
+    background-color: var(--vk-bg-main);
+    color: var(--vk-text-secondary);
+}
+
+.vk-surface-secondary {
+    background-color: var(--vk-bg-secondary);
+    color: var(--vk-text-secondary);
+    border-top: 1px solid var(--vk-border);
+    border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-card-purple {
+    background-color: var(--vk-bg-card);
+    border: 1px solid var(--vk-border);
+    border-radius: var(--vk-radius-lg);
+    color: var(--vk-text-main);
+    box-shadow: var(--vk-shadow-sm);
+    transition: transform var(--vk-duration-base) var(--vk-ease-out),
+                border-color var(--vk-duration-base) var(--vk-ease-standard),
+                box-shadow var(--vk-duration-base) var(--vk-ease-standard),
+                background-color var(--vk-duration-base) var(--vk-ease-standard);
+}
+
+.vk-card-purple:hover {
+    border-color: var(--vk-border-hover);
+    box-shadow: var(--vk-shadow-md), 0 0 28px -12px rgba(139, 92, 246, 0.28);
+}
+
+.vk-btn-purple {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.78rem 1.45rem;
+    border-radius: var(--vk-radius-sm);
+    background-color: var(--vk-purple);
+    border: 1px solid var(--vk-purple);
+    color: var(--vk-text-main);
+    font-family: var(--vk-font-sans);
+    font-size: 0.925rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: var(--vk-shadow-violet);
+    transition: background-color var(--vk-duration-fast) var(--vk-ease-standard),
+                border-color var(--vk-duration-fast) var(--vk-ease-standard),
+                transform var(--vk-duration-fast) var(--vk-ease-out),
+                box-shadow var(--vk-duration-base) var(--vk-ease-standard);
+}
+
+.vk-btn-purple:hover,
+.vk-btn-purple:focus-visible {
+    background-color: var(--vk-purple-hover);
+    border-color: var(--vk-violet-light);
+    color: var(--vk-text-main);
+    transform: translateY(-2px);
+    box-shadow: 0 18px 34px -10px rgba(139, 92, 246, 0.5);
+}
+
+.vk-btn-violet-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.78rem 1.45rem;
+    border-radius: var(--vk-radius-sm);
+    background-color: rgba(33, 19, 57, 0.72);
+    border: 1px solid var(--vk-border-hover);
+    color: var(--vk-text-main);
+    font-family: var(--vk-font-sans);
+    font-size: 0.925rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--vk-duration-fast) var(--vk-ease-standard),
+                border-color var(--vk-duration-fast) var(--vk-ease-standard),
+                color var(--vk-duration-fast) var(--vk-ease-standard),
+                transform var(--vk-duration-fast) var(--vk-ease-out);
+}
+
+.vk-btn-violet-outline:hover,
+.vk-btn-violet-outline:focus-visible {
+    background-color: var(--vk-purple-soft);
+    border-color: var(--vk-violet-light);
+    color: var(--vk-text-main);
+    transform: translateY(-2px);
+}
+
+.vk-badge-violet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.32rem 0.85rem;
+    border-radius: var(--vk-radius-pill);
+    background-color: var(--vk-purple-soft);
+    border: 1px solid var(--vk-border);
+    color: var(--vk-violet-light);
+    font-family: var(--vk-font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.vk-eyebrow-violet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--vk-font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--vk-violet-light);
+    margin-bottom: 0.7rem;
+}
+
+.vk-divider-violet {
+    height: 1px;
+    width: 100%;
+    background: linear-gradient(90deg, rgba(139, 92, 246, 0.48), rgba(232, 121, 249, 0.16), transparent);
+}
+
+/* ==========================================================================
+   Reusable Scroll-Reveal & Entrance Primitives
+   ========================================================================== */
+
+.reveal-up,
+.reveal-left,
+.reveal-right,
+.reveal-scale,
+.reveal-fade,
+.smooth-fade,
+.reveal-mask,
+.image-reveal,
+.stagger-item {
+    transition-delay: var(--vk-stagger-delay, 0ms);
+}
+
+.reveal-up {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition: opacity var(--vk-duration-slow) var(--vk-ease-out),
+                transform var(--vk-duration-slow) var(--vk-ease-out);
+}
+
+.reveal-left {
+    opacity: 0;
+    transform: translate3d(-20px, 0, 0);
+    transition: opacity var(--vk-duration-slow) var(--vk-ease-out),
+                transform var(--vk-duration-slow) var(--vk-ease-out);
+}
+
+.reveal-right {
+    opacity: 0;
+    transform: translate3d(20px, 0, 0);
+    transition: opacity var(--vk-duration-slow) var(--vk-ease-out),
+                transform var(--vk-duration-slow) var(--vk-ease-out);
+}
+
+.reveal-scale {
+    opacity: 0;
+    transform: scale(0.96);
+    transition: opacity var(--vk-duration-slow) var(--vk-ease-out),
+                transform var(--vk-duration-slow) var(--vk-ease-out);
+}
+
+.reveal-fade,
+.smooth-fade {
+    opacity: 0;
+    transition: opacity 0.55s var(--vk-ease-out);
+}
+
+.reveal-mask,
+.image-reveal {
+    opacity: 0;
+    clip-path: inset(0 0 10% 0 round var(--vk-radius-md));
+    transform: scale(0.985);
+    transition: opacity 0.62s var(--vk-ease-out),
+                clip-path 0.62s var(--vk-ease-out),
+                transform 0.62s var(--vk-ease-out);
+}
+
+.stagger-item {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition: opacity 0.48s var(--vk-ease-out),
+                transform 0.48s var(--vk-ease-out);
+}
+
+.reveal-up.is-visible,
+.reveal-left.is-visible,
+.reveal-right.is-visible,
+.reveal-scale.is-visible,
+.stagger-item.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+.reveal-fade.is-visible,
+.smooth-fade.is-visible {
+    opacity: 1;
+}
+
+.reveal-mask.is-visible,
+.image-reveal.is-visible {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round var(--vk-radius-md));
+    transform: scale(1);
+}
+
+/* ==========================================================================
+   Reusable Text Reveal & Micro-Interaction Primitives
+   ========================================================================== */
+
+.text-reveal {
+    display: inline-block;
+}
+
+.text-reveal__clip {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+}
+
+.text-reveal__word {
+    display: inline-block;
+    opacity: 0;
+    transform: translate3d(0, 105%, 0);
+    transition: opacity 0.52s var(--vk-ease-out) var(--vk-word-delay, 0ms),
+                transform 0.52s var(--vk-ease-out) var(--vk-word-delay, 0ms);
+}
+
+.text-reveal__word--accent {
+    color: var(--vk-violet-light);
+}
+
+.text-reveal.is-visible .text-reveal__word {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+.hover-lift {
+    transition: transform var(--vk-duration-base) var(--vk-ease-out),
+                box-shadow var(--vk-duration-base) var(--vk-ease-standard),
+                border-color var(--vk-duration-base) var(--vk-ease-standard);
+}
+
+.hover-lift:hover {
+    transform: translate3d(0, -3px, 0);
+}
+
+.animated-border {
+    position: relative;
+    transition: border-color var(--vk-duration-base) var(--vk-ease-standard);
+}
+
+.animated-border::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--vk-purple), var(--vk-pink-accent));
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--vk-duration-base) var(--vk-ease-out);
+    pointer-events: none;
+}
+
+.animated-border:hover::after,
+.animated-border:focus-within::after,
+.animated-border.is-active::after {
+    transform: scaleX(1);
+}
+
+/* Shared Keyframes */
+@keyframes vkFloatSubtle {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        transform: translate3d(0, -6px, 0);
+    }
+}
+
+@keyframes vkPulseViolet {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(192, 132, 252, 0.42);
+    }
+    70% {
+        box-shadow: 0 0 0 7px rgba(192, 132, 252, 0);
+    }
+}
+
+@keyframes vkAmbientDrift {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(12px, -10px, 0) scale(1.03);
+    }
+}
+
+@keyframes vkPageEnter {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* ==========================================================================
+   Reduced Motion Accessibility Override
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal-up,
+    .reveal-left,
+    .reveal-right,
+    .reveal-scale,
+    .reveal-fade,
+    .smooth-fade,
+    .reveal-mask,
+    .image-reveal,
+    .stagger-item,
+    .text-reveal__word {
+        opacity: 1 !important;
+        transform: none !important;
+        clip-path: none !important;
+        transition-delay: 0ms !important;
+        animation: none !important;
+    }
+
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

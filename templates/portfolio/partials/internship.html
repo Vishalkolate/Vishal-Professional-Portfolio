@@ -1,0 +1,73 @@
+{% if internships %}
+<section id="internship" class="portfolio-section section-surface-slate">
+    <div class="container portfolio-container">
+        <div class="section-header-editorial reveal-up">
+            <span class="section-eyebrow">04 / Industry Training</span>
+            <h2 class="section-heading-editorial">Internship</h2>
+            <p class="section-lead-editorial">Hands-on full-stack application engineering in a live development environment.</p>
+        </div>
+
+        <div class="d-flex flex-column gap-4">
+            {% for intern in internships %}
+                <article class="internship-feature reveal-left">
+                    <div class="internship-grid">
+                        <div class="internship-sidebar">
+                            <div>
+                                <span class="status-badge {% if intern.is_ongoing %}status-badge--teal-dark{% else %}status-badge--neutral{% endif %}">
+                                    {% if intern.is_ongoing %}
+                                        <span class="status-dot-teal" aria-hidden="true"></span>Currently Ongoing
+                                    {% else %}
+                                        Completed
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                            <div class="internship-org">{{ intern.company }}</div>
+
+                            {% if intern.start_date %}
+                                <div class="internship-meta-line font-mono tabular-nums" style="font-size: 0.78rem;">
+                                    <i class="bi bi-calendar3" aria-hidden="true"></i>
+                                    <span>
+                                        Started {{ intern.start_date|date:"M Y" }}
+                                        {% if intern.is_ongoing %}
+                                            &ndash; Present
+                                        {% elif intern.end_date %}
+                                            &ndash; {{ intern.end_date|date:"M Y" }}
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            {% endif %}
+
+                            {% if intern.location %}
+                                <div class="internship-meta-line">
+                                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                                    <span>{{ intern.location }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex flex-column justify-content-between">
+                            <div>
+                                <h3 class="internship-role">{{ intern.role }}</h3>
+                                {% if intern.description %}
+                                    <p class="internship-desc">{{ intern.description }}</p>
+                                {% endif %}
+                            </div>
+
+                            {% with techs=intern.technologies_used.all %}
+                                {% if techs %}
+                                    <div class="d-flex flex-wrap gap-2 pt-3" style="border-top: 1px solid var(--color-border-dark);">
+                                        {% for tech in techs %}
+                                            <span class="tech-tag-dark">{{ tech.name }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}

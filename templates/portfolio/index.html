@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block body %}
+    {% include 'portfolio/partials/navbar.html' %}
+
+    <main id="mainContent">
+        {% include 'portfolio/partials/hero.html' %}
+        {% include 'portfolio/partials/about.html' %}
+        {% include 'portfolio/partials/skills.html' %}
+        {% include 'portfolio/partials/career_roles.html' %}
+        {% include 'portfolio/partials/education.html' %}
+        {% include 'portfolio/partials/internship.html' %}
+        {% include 'portfolio/partials/experience.html' %}
+        {% include 'portfolio/partials/projects.html' %}
+        {% include 'portfolio/partials/certifications.html' %}
+        {% include 'portfolio/partials/contact_cta.html' %}
+        {% include 'portfolio/partials/contact.html' %}
+    </main>
+
+    {% include 'portfolio/partials/footer.html' %}
+{% endblock %}

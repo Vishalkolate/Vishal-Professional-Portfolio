@@ -1,0 +1,99 @@
+<footer class="vk-footer reveal-fade">
+    <div class="container portfolio-container">
+        <!-- Footer Columns: Branding, Quick Navigation & Social Links -->
+        <div class="vk-footer__middle">
+            <div class="row g-4 g-lg-5 justify-content-between">
+                <div class="col-lg-4 reveal-up">
+                    <a href="#hero" class="vk-footer__brand">
+                        <span aria-hidden="true">
+                            <svg width="38" height="38" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="36" height="36" rx="8" fill="#18243A" stroke="#2B3B59" stroke-width="1"/>
+                                <path d="M8.5 11.5L13.3 24.5H15.8L20.6 11.5H17.8L14.55 20.8L11.3 11.5H8.5Z" fill="#F7F8FA"/>
+                                <path d="M22 11.5V24.5H24.5V19.2L28.3 24.5H31.3L26.8 18.2L31 11.5H28L24.5 16.9V11.5H22Z" fill="#F7F8FA"/>
+                                <circle cx="29.5" cy="7" r="2.2" fill="#19A7A0"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <div class="vk-footer__brand-name">{{ profile.full_name|default:"Vishal Kolate" }}</div>
+                            <div class="vk-footer__brand-role">{{ profile.headline|default:"Full Stack Developer" }}</div>
+                        </div>
+                    </a>
+
+                    {% if profile %}
+                        <ul class="vk-footer__contact-list">
+                            {% if profile.email %}
+                                <li>
+                                    <i class="bi bi-envelope" aria-hidden="true"></i>
+                                    <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+                                </li>
+                            {% endif %}
+                            {% if profile.location %}
+                                <li>
+                                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                                    <span>{{ profile.location }}</span>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="col-sm-6 col-lg-4 reveal-up">
+                    <div class="vk-footer__col-label">Quick Navigation</div>
+                    <nav aria-label="Footer navigation">
+                        <ul class="vk-footer__nav-list">
+                            <li><a href="#hero" class="vk-footer__nav-link">Home</a></li>
+                            <li><a href="#about" class="vk-footer__nav-link">About</a></li>
+                            <li><a href="#skills" class="vk-footer__nav-link">Skills</a></li>
+                            {% if career_roles %}
+                                <li><a href="#career-roles" class="vk-footer__nav-link">Career Roles</a></li>
+                            {% endif %}
+                            <li><a href="#education" class="vk-footer__nav-link">Education</a></li>
+                            <li><a href="#internship" class="vk-footer__nav-link">Internship</a></li>
+                            {% if experiences %}
+                                <li><a href="#experience" class="vk-footer__nav-link">Experience</a></li>
+                            {% endif %}
+                            <li><a href="#projects" class="vk-footer__nav-link">Projects</a></li>
+                            {% if certifications %}
+                                <li><a href="#certifications" class="vk-footer__nav-link">Certifications</a></li>
+                            {% endif %}
+                            <li><a href="#contact" class="vk-footer__nav-link">Contact</a></li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <div class="col-sm-6 col-lg-3 reveal-up">
+                    <div class="vk-footer__col-label">Connect</div>
+                    {% if social_links %}
+                        <div class="vk-footer__social-row">
+                            {% for link in social_links %}
+                                <a href="{{ link.url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="vk-footer__social-link"
+                                   aria-label="{{ link }}">
+                                    <span class="vk-footer__social-left">
+                                        <i class="bi {{ link.resolved_icon }}"></i>
+                                        <span>{{ link }}</span>
+                                    </span>
+                                    <i class="bi bi-arrow-up-right" style="font-size: 0.78rem; color: var(--color-muted-gray);" aria-hidden="true"></i>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div class="vk-footer__bottom">
+            <div>
+                &copy; {% now "Y" %} {{ profile.full_name|default:"Vishal Kolate" }}. All rights reserved.
+            </div>
+
+            <button id="backToTopBtn" type="button" class="vk-back-top">
+                <span>Back to Top</span>
+                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+</footer>

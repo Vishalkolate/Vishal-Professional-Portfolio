@@ -1,0 +1,362 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-1">Welcome, {{ request.user.get_full_name|default:request.user.username }}</h2>
+        <p class="text-secondary mb-0 small">Real-time overview of your portfolio content stored in MySQL.</p>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge rounded-pill border px-3 py-2 text-info" style="border-color: var(--dash-border) !important; background: var(--dash-surface);">
+            <i class="bi bi-database-check text-success me-1"></i>MySQL Connected
+        </span>
+        <a href="{% url 'dashboard:projects_create' %}" class="btn btn-dash-primary btn-sm rounded-pill px-3">
+            <i class="bi bi-plus-lg me-1"></i>New Project
+        </a>
+    </div>
+</div>
+
+<!-- Primary Animated Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl">
+        <a href="{% url 'dashboard:projects_list' %}" class="text-decoration-none text-reset">
+            <div class="dash-card stat-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-secondary small fw-medium mb-1">Projects</div>
+                        <div class="stat-value" data-count="{{ stats.projects_count }}">{{ stats.projects_count }}</div>
+                        <div class="small text-secondary mt-1">{{ stats.featured_projects_count }} featured</div>
+                    </div>
+                    <span class="stat-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-folder2-open"></i>
+                    </span>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl">
+        <a href="{% url 'dashboard:skills_list' %}" class="text-decoration-none text-reset">
+            <div class="dash-card stat-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-secondary small fw-medium mb-1">Skills</div>
+                        <div class="stat-value" data-count="{{ stats.skills_count }}">{{ stats.skills_count }}</div>
+                        <div class="small text-secondary mt-1">{{ stats.total_skills_count }} total</div>
+                    </div>
+                    <span class="stat-icon bg-info bg-opacity-10 text-info">
+                        <i class="bi bi-lightning-charge"></i>
+                    </span>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl">
+        <a href="{% url 'dashboard:education_list' %}" class="text-decoration-none text-reset">
+            <div class="dash-card stat-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-secondary small fw-medium mb-1">Education</div>
+                        <div class="stat-value" data-count="{{ stats.education_count }}">{{ stats.education_count }}</div>
+                        <div class="small text-secondary mt-1">Academic entries</div>
+                    </div>
+                    <span class="stat-icon bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-mortarboard"></i>
+                    </span>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl">
+        <a href="{% url 'dashboard:internships_list' %}" class="text-decoration-none text-reset">
+            <div class="dash-card stat-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-secondary small fw-medium mb-1">Internships</div>
+                        <div class="stat-value" data-count="{{ stats.internships_count }}">{{ stats.internships_count }}</div>
+                        <div class="small text-secondary mt-1">{{ stats.ongoing_internships_count }} ongoing</div>
+                    </div>
+                    <span class="stat-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-briefcase"></i>
+                    </span>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl">
+        <a href="{% url 'dashboard:messages_list' %}" class="text-decoration-none text-reset">
+            <div class="dash-card stat-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-secondary small fw-medium mb-1">Contact Messages</div>
+                        <div class="stat-value" data-count="{{ stats.messages_count }}">{{ stats.messages_count }}</div>
+                        <div class="small {% if stats.unread_messages_count %}text-danger fw-semibold{% else %}text-secondary{% endif %} mt-1">
+                            {{ stats.unread_messages_count }} unread
+                        </div>
+                    </div>
+                    <span class="stat-icon bg-danger bg-opacity-10 text-danger">
+                        <i class="bi bi-envelope"></i>
+                    </span>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Secondary Summary Strip -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <a href="{% url 'dashboard:experience_list' %}" class="text-decoration-none text-reset">
+            <div class="dash-card stat-card p-3 d-flex align-items-center justify-content-between">
+                <span class="text-secondary small fw-medium"><i class="bi bi-building me-2 text-info"></i>Experience Entries</span>
+                <span class="fw-bold" data-count="{{ stats.experience_count }}">{{ stats.experience_count }}</span>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-4">
+        <a href="{% url 'dashboard:certifications_list' %}" class="text-decoration-none text-reset">
+            <div class="dash-card stat-card p-3 d-flex align-items-center justify-content-between">
+                <span class="text-secondary small fw-medium"><i class="bi bi-award me-2 text-info"></i>Certifications</span>
+                <span class="fw-bold" data-count="{{ stats.certifications_count }}">{{ stats.certifications_count }}</span>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-4">
+        <a href="{% url 'dashboard:social_links_list' %}" class="text-decoration-none text-reset">
+            <div class="dash-card stat-card p-3 d-flex align-items-center justify-content-between">
+                <span class="text-secondary small fw-medium"><i class="bi bi-share me-2 text-info"></i>Active Social Links</span>
+                <span class="fw-bold" data-count="{{ stats.social_links_count }}">{{ stats.social_links_count }}</span>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Interactive Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-7">
+        <div class="dash-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h3 class="h6 fw-bold mb-0">Portfolio Content Breakdown</h3>
+                    <small class="text-secondary">Records stored across MySQL modules</small>
+                </div>
+                <span class="badge bg-primary bg-opacity-10 text-info">Live Data</span>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="contentOverviewChart"></canvas>
+                <div id="contentChartTooltip" class="chart-tooltip"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="dash-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h3 class="h6 fw-bold mb-0">Skills by Category</h3>
+                    <small class="text-secondary">Active technical stack distribution</small>
+                </div>
+                <a href="{% url 'dashboard:skills_list' %}" class="btn btn-outline-info btn-sm rounded-pill px-3">Manage</a>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="skillsCategoryChart"></canvas>
+                <div id="skillsChartTooltip" class="chart-tooltip"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ chart_data|json_script:"dashboardChartData" }}
+
+<!-- Profile Overview & Recent Contact Messages -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-5">
+        <div class="dash-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Active Portfolio Profile</h3>
+                <a href="{% url 'dashboard:profile' %}" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                    <i class="bi bi-pencil-square me-1"></i>Edit Profile
+                </a>
+            </div>
+            {% if active_profile %}
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    {% if active_profile.profile_image %}
+                        <img src="{{ active_profile.profile_image.url }}"
+                             alt="{{ active_profile.full_name }}"
+                             class="rounded-circle object-fit-cover border border-info border-opacity-50"
+                             width="68" height="68">
+                    {% else %}
+                        <div class="rounded-circle bg-primary bg-opacity-10 text-info d-flex align-items-center justify-content-center fw-bold fs-4"
+                             style="width: 68px; height: 68px;">
+                            {{ active_profile.full_name|slice:":1" }}
+                        </div>
+                    {% endif %}
+                    <div>
+                        <h4 class="h6 fw-bold mb-0">{{ active_profile.full_name }}</h4>
+                        <div class="text-info small fw-medium">{{ active_profile.headline }}</div>
+                        <div class="text-secondary small">
+                            <i class="bi bi-geo-alt me-1"></i>{{ active_profile.location }}
+                        </div>
+                    </div>
+                </div>
+                <p class="small text-secondary mb-3">{{ active_profile.career_objective }}</p>
+                <div class="d-flex flex-wrap gap-2 pt-3 border-top border-secondary border-opacity-25">
+                    {% if active_profile.resume %}
+                        <a href="{{ active_profile.resume.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill">
+                            <i class="bi bi-file-earmark-pdf me-1"></i>View Resume PDF
+                        </a>
+                    {% else %}
+                        <span class="small text-secondary">No resume uploaded yet.</span>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="empty-state-box py-4">
+                    <div class="empty-state-icon"><i class="bi bi-person-plus"></i></div>
+                    <p class="small mb-2">No active profile found.</p>
+                    <a href="{% url 'dashboard:profile' %}" class="btn btn-dash-primary btn-sm rounded-pill">Create Profile</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="dash-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Recent Contact Messages</h3>
+                <a href="{% url 'dashboard:messages_list' %}" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                    View Inbox
+                </a>
+            </div>
+            {% if recent_messages %}
+                <div class="table-responsive">
+                    <table class="table dash-table table-hover align-middle mb-0 small">
+                        <thead>
+                            <tr>
+                                <th>Sender</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                                <th>Received</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for msg in recent_messages %}
+                                <tr>
+                                    <td class="fw-medium">{{ msg.name }}</td>
+                                    <td>
+                                        <a href="{% url 'dashboard:message_detail' msg.pk %}" class="text-info text-decoration-none">
+                                            {{ msg.subject }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        {% if msg.is_read %}
+                                            <span class="badge text-bg-secondary">Read</span>
+                                        {% else %}
+                                            <span class="badge text-bg-danger">Unread</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-secondary">{{ msg.created_at|date:"d M Y" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state-box py-4">
+                    <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
+                    <p class="small mb-0">No contact messages received yet. Submissions from your public portfolio will appear here.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Recent Projects Table -->
+<div class="dash-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="h6 fw-bold mb-0">Recent Projects</h3>
+            <small class="text-secondary">Latest portfolio projects in MySQL</small>
+        </div>
+        <a href="{% url 'dashboard:projects_list' %}" class="btn btn-outline-info btn-sm rounded-pill px-3">
+            Manage All
+        </a>
+    </div>
+
+    {% if recent_projects %}
+        <div class="table-responsive">
+            <table class="table dash-table table-hover align-middle mb-0 small">
+                <thead>
+                    <tr>
+                        <th>Preview</th>
+                        <th>Project</th>
+                        <th>Technologies</th>
+                        <th>Links</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for project in recent_projects %}
+                        <tr>
+                            <td>
+                                {% if project.image %}
+                                    <img src="{{ project.image.url }}" alt="{{ project.title }}" class="table-thumb rounded border object-fit-cover">
+                                {% else %}
+                                    <span class="table-thumb-placeholder rounded border d-inline-flex align-items-center justify-content-center text-info">
+                                        <i class="bi bi-folder2-open"></i>
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ project.title }}</div>
+                                {% if project.short_description %}
+                                    <div class="text-secondary">{{ project.short_description|truncatechars:55 }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="text-secondary">
+                                {% for skill in project.skills.all %}
+                                    <span class="badge bg-primary bg-opacity-10 text-info me-1 mb-1">{{ skill.name }}</span>
+                                {% empty %}
+                                    &mdash;
+                                {% endfor %}
+                            </td>
+                            <td>
+                                {% if project.github_url %}
+                                    <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm py-0 px-2 me-1">GitHub</a>
+                                {% endif %}
+                                {% if project.live_url %}
+                                    <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm py-0 px-2">Live</a>
+                                {% endif %}
+                                {% if not project.github_url and not project.live_url %}&mdash;{% endif %}
+                            </td>
+                            <td>
+                                {% if project.is_featured %}
+                                    <span class="badge text-bg-primary">Featured</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Standard</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'dashboard:projects_edit' project.pk %}" class="btn btn-outline-info btn-sm">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state-box py-4">
+            <div class="empty-state-icon"><i class="bi bi-folder-plus"></i></div>
+            <p class="small mb-2">No projects added yet.</p>
+            <a href="{% url 'dashboard:projects_create' %}" class="btn btn-dash-primary btn-sm rounded-pill">Add First Project</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

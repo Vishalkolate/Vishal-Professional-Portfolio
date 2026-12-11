@@ -1,0 +1,65 @@
+{% if skill_groups %}
+<section id="skills" class="portfolio-section section-surface-soft">
+    <div class="container portfolio-container">
+        <div class="section-header-editorial reveal-up">
+            <span class="section-eyebrow">02 / Technology Architecture</span>
+            <h2 class="section-heading-editorial">Technical Skills</h2>
+            <p class="section-lead-editorial">Structured full-stack capabilities across frontend interfaces, Python/Django backends, relational databases, and version control.</p>
+        </div>
+
+        <div class="skill-bento-grid">
+            {% for group in skill_groups %}
+                <div class="skill-cat-panel {% if group.name == 'Frontend' %}skill-cat-panel--frontend{% elif group.name == 'Backend' %}skill-cat-panel--backend{% elif group.name == 'Database' %}skill-cat-panel--database{% elif 'Tools' in group.name %}skill-cat-panel--tools{% else %}skill-cat-panel--other{% endif %} reveal-up">
+                    <div class="skill-cat-head">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi {{ group.icon }}" style="color: {% if group.name == 'Backend' %}var(--color-teal){% else %}var(--color-royal){% endif %}; font-size: 1.15rem;" aria-hidden="true"></i>
+                            <h3 class="skill-cat-title">{{ group.name }}</h3>
+                        </div>
+                        <span class="skill-cat-badge tabular-nums">{{ group.items|length }}</span>
+                    </div>
+
+                    <div class="skill-items-stack">
+                        {% for skill in group.items %}
+                            <div class="skill-tech-item skill-stagger-item reveal-up">
+                                <div class="skill-tech-top">
+                                    <span class="skill-tech-name">
+                                        {% if skill.icon_class %}
+                                            <i class="{{ skill.icon_class }}" aria-hidden="true"></i>
+                                        {% elif group.name == 'Frontend' %}
+                                            <i class="bi bi-code-slash" aria-hidden="true"></i>
+                                        {% elif group.name == 'Backend' %}
+                                            <i class="bi bi-braces" aria-hidden="true"></i>
+                                        {% elif group.name == 'Database' %}
+                                            <i class="bi bi-database" aria-hidden="true"></i>
+                                        {% else %}
+                                            <i class="bi bi-git" aria-hidden="true"></i>
+                                        {% endif %}
+                                        <span>{{ skill.name }}</span>
+                                    </span>
+
+                                    {% if skill.proficiency %}
+                                        <span class="skill-tech-pct tabular-nums">{{ skill.proficiency }}%</span>
+                                    {% endif %}
+                                </div>
+
+                                {% if skill.proficiency %}
+                                    <div class="skill-bar-track"
+                                         role="progressbar"
+                                         aria-label="{{ skill.name }} proficiency"
+                                         aria-valuenow="{{ skill.proficiency }}"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100">
+                                        <div class="skill-progress-bar"
+                                             data-target-width="{{ skill.proficiency }}%"
+                                             style="width: {{ skill.proficiency }}%;"></div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}

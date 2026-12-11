@@ -1,0 +1,60 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Message Details{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-1">Message Details</h2>
+        <p class="text-secondary small mb-0">Received on {{ message_obj.created_at|date:"d M Y, h:i A" }}</p>
+    </div>
+    <a href="{% url 'dashboard:messages_list' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+        <i class="bi bi-arrow-left me-1"></i>Back to Inbox
+    </a>
+</div>
+
+<div class="dash-card p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-3 border-bottom border-secondary border-opacity-25">
+        <div>
+            <h3 class="h5 fw-bold mb-1">{{ message_obj.subject }}</h3>
+            <div class="small text-secondary">
+                From: <strong>{{ message_obj.name }}</strong>
+                &lt;<a href="mailto:{{ message_obj.email }}" class="text-info">{{ message_obj.email }}</a>&gt;
+            </div>
+        </div>
+        <div>
+            {% if message_obj.is_read %}
+                <span class="badge text-bg-secondary">Read</span>
+            {% else %}
+                <span class="badge text-bg-danger">Unread</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="py-2 mb-4" style="white-space: pre-line;">{{ message_obj.message }}</div>
+
+    <div class="pt-3 border-top border-secondary border-opacity-25 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <a href="mailto:{{ message_obj.email }}?subject=Re: {{ message_obj.subject|urlencode }}" class="btn btn-dash-primary btn-sm rounded-pill px-3">
+            <i class="bi bi-reply me-1"></i>Reply via Email
+        </a>
+
+        <div class="d-flex gap-2">
+            <form method="post" action="{% url 'dashboard:message_toggle_read' message_obj.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'dashboard:message_detail' message_obj.pk %}">
+                <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                    {% if message_obj.is_read %}Mark as Unread{% else %}Mark as Read{% endif %}
+                </button>
+            </form>
+            <button type="button"
+                    class="btn btn-outline-danger btn-sm rounded-pill px-3"
+                    data-bs-toggle="modal"
+                    data-bs-target="#confirmDeleteModal"
+                    data-delete-url="{% url 'dashboard:message_delete' message_obj.pk %}"
+                    data-delete-label="message from {{ message_obj.name }}">
+                <i class="bi bi-trash me-1"></i>Delete Message
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

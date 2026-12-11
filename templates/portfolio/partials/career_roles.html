@@ -1,0 +1,55 @@
+{% if career_roles %}
+<section id="career-roles" class="portfolio-section vk-roles-section" aria-labelledby="careerRolesHeading">
+    <div class="container portfolio-container">
+        <div class="section-header-editorial reveal-up">
+            <span class="section-eyebrow" style="color: #19A7A0;">CAREER INTERESTS</span>
+            <h2 id="careerRolesHeading" class="section-heading-editorial" style="color: #F7F8FA;">
+                Roles I'm Interested In
+            </h2>
+            <p class="section-lead-editorial" style="color: #A7B0C0;">
+                Exploring opportunities to contribute my development skills, build meaningful digital solutions and grow as a technology professional.
+            </p>
+        </div>
+
+        <div class="row g-4 vk-roles-grid">
+            {% for role in career_roles %}
+                <div class="col-md-6 col-lg-4">
+                    <article class="vk-role-card reveal-up">
+                        <div class="vk-role-card__top">
+                            <span class="vk-role-icon" aria-hidden="true">
+                                <i class="{{ role.resolved_icon }}"></i>
+                            </span>
+
+                            <span class="vk-role-indicator {% if role.is_featured %}vk-role-indicator--featured{% endif %}">
+                                <span class="vk-role-indicator__dot" aria-hidden="true"></span>
+                                <span>{% if role.is_featured %}Preferred Role{% else %}Career Interest{% endif %}</span>
+                            </span>
+                        </div>
+
+                        <div class="vk-role-card__body">
+                            <h3 class="vk-role-title">{{ role.title }}</h3>
+                            <p class="vk-role-desc">{{ role.description|default:role.short_description }}</p>
+                        </div>
+
+                        {% if role.technology_list %}
+                            <div class="vk-role-tech-list">
+                                {% for tech in role.technology_list %}
+                                    <span class="vk-role-tech reveal-fade">{{ tech }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="vk-role-card__footer">
+                            <span class="vk-role-category">{{ role.get_category_display }}</span>
+                            <a href="#contact" class="vk-role-cta">
+                                <span>Discuss Opportunity</span>
+                                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}

@@ -1,0 +1,185 @@
+<section id="hero" class="hero-editorial">
+    <!-- AI-Inspired Light Ambient & Circuit Backdrop -->
+    <div class="hero-ai-backdrop" aria-hidden="true">
+        <div class="hero-orb hero-orb--purple"></div>
+        <div class="hero-orb hero-orb--pink"></div>
+        <div class="hero-grid-pattern"></div>
+
+        <!-- Subtle Circuit & Technology Connection Nodes -->
+        <svg class="hero-circuit-svg" viewBox="0 0 1200 620" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+            <path class="hero-circuit-path" d="M40 120 H210 L260 170 H420" stroke="#8B5CF6" stroke-width="1.2"/>
+            <path class="hero-circuit-path hero-circuit-path--alt" d="M1150 110 H960 L905 165 H760" stroke="#A855F7" stroke-width="1.2"/>
+            <path class="hero-circuit-path hero-circuit-path--slow" d="M85 495 H250 L295 450 H480" stroke="#D946EF" stroke-width="1.1"/>
+            <path class="hero-circuit-path hero-circuit-path--alt" d="M1140 500 H940 L895 455 H760" stroke="#8B5CF6" stroke-width="1.1"/>
+            <circle class="hero-circuit-node" cx="210" cy="120" r="3.5" fill="#8B5CF6"/>
+            <circle class="hero-circuit-node hero-circuit-node--alt" cx="420" cy="170" r="3.5" fill="#A855F7"/>
+            <circle class="hero-circuit-node hero-circuit-node--pink" cx="905" cy="165" r="3.5" fill="#D946EF"/>
+            <circle class="hero-circuit-node" cx="295" cy="450" r="3.5" fill="#D946EF"/>
+            <circle class="hero-circuit-node hero-circuit-node--alt" cx="895" cy="455" r="3.5" fill="#8B5CF6"/>
+        </svg>
+
+        <!-- Minimal Floating Geometric Elements & Particles -->
+        <span class="hero-particle hero-particle--1"></span>
+        <span class="hero-particle hero-particle--2"></span>
+        <span class="hero-particle hero-particle--3"></span>
+        <span class="hero-particle hero-particle--4"></span>
+        <span class="hero-particle hero-particle--5"></span>
+        <span class="hero-particle hero-particle--6"></span>
+        <span class="hero-geo hero-geo--ring"></span>
+        <span class="hero-geo hero-geo--diamond"></span>
+    </div>
+
+    <div class="container portfolio-container position-relative">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7 order-2 order-lg-1">
+                {% if profile %}
+                    <div class="hero-availability hero-stagger reveal-up">
+                        <span class="status-dot-violet" aria-hidden="true"></span>
+                        <span>Open to Full Stack Opportunities</span>
+                    </div>
+
+                    <h1 class="hero-title">
+                        <span class="text-reveal" data-text-split="words" data-word-delay="50">Hi, I'm</span>
+                        <span class="hero-title-name text-reveal" data-text-split="words" data-word-delay="65">{{ profile.full_name }}.</span>
+                    </h1>
+
+                    <div class="hero-identity hero-stagger reveal-up">
+                        <span class="hero-identity-rule" aria-hidden="true"></span>
+                        <span id="heroRoleTyper"
+                              class="hero-role-typed"
+                              data-roles='["Full Stack Developer","Full Stack Web Developer","Web Developer","Python Developer","UI/UX Designer"]'>{{ profile.headline|default:"Full Stack Developer" }}</span>
+                        <span class="hero-role-caret" aria-hidden="true"></span>
+                    </div>
+
+                    <p class="hero-intro hero-stagger reveal-up">
+                        {% if profile.bio %}
+                            {{ profile.bio.splitlines.0 }}
+                        {% else %}
+                            Hello! I'm Vishal Kolate, a Full Stack Web Developer passionate about turning ideas into innovative digital solutions.
+                        {% endif %}
+                    </p>
+
+                    {% if profile.career_objective %}
+                        <p class="hero-objective hero-stagger reveal-up">
+                            {{ profile.career_objective }}
+                        </p>
+                    {% endif %}
+
+                    <div class="hero-actions hero-stagger reveal-up">
+                        {% if profile.resume %}
+                            <a href="{% url 'portfolio:download_resume' %}" class="btn-editorial hero-btn-primary btn-magnetic">
+                                <i class="bi bi-download hero-btn-icon" aria-hidden="true"></i>
+                                <span>Download Resume</span>
+                            </a>
+                        {% else %}
+                            <button type="button"
+                                    class="btn-editorial hero-btn-secondary opacity-75"
+                                    disabled
+                                    title="Upload your resume PDF in the Custom Admin Dashboard to enable download">
+                                <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                                <span>Resume Coming Soon</span>
+                            </button>
+                        {% endif %}
+
+                        <a href="#contact" class="btn-editorial hero-btn-secondary btn-magnetic">
+                            <i class="bi bi-chat-dots hero-btn-icon" aria-hidden="true"></i>
+                            <span>Contact Me</span>
+                        </a>
+                    </div>
+
+                    <div class="hero-social-row hero-stagger reveal-up">
+                        {% if github_link %}
+                            <a href="{{ github_link.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="social-pill-clean"
+                               aria-label="GitHub Profile">
+                                <i class="bi bi-github"></i>
+                                <span>GitHub</span>
+                            </a>
+                        {% else %}
+                            <span class="social-pill-clean social-pill-clean--muted" title="Add your GitHub URL in Dashboard &rarr; Social Links" aria-disabled="true">
+                                <i class="bi bi-github"></i>
+                                <span>GitHub</span>
+                            </span>
+                        {% endif %}
+
+                        {% if linkedin_link %}
+                            <a href="{{ linkedin_link.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="social-pill-clean"
+                               aria-label="LinkedIn Profile">
+                                <i class="bi bi-linkedin"></i>
+                                <span>LinkedIn</span>
+                            </a>
+                        {% else %}
+                            <span class="social-pill-clean social-pill-clean--muted" title="Add your LinkedIn URL in Dashboard &rarr; Social Links" aria-disabled="true">
+                                <i class="bi bi-linkedin"></i>
+                                <span>LinkedIn</span>
+                            </span>
+                        {% endif %}
+
+                        {% for link in social_links %}
+                            {% if link != github_link and link != linkedin_link %}
+                                <a href="{{ link.url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="social-pill-clean"
+                                   aria-label="{{ link }}">
+                                    <i class="bi {{ link.resolved_icon }}"></i>
+                                    <span>{{ link }}</span>
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <h1 class="hero-title">Portfolio Profile Not Configured</h1>
+                    <p class="hero-intro">Add your profile details via the admin dashboard to populate this section.</p>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-5 order-1 order-lg-2 reveal-mask">
+                <div class="hero-frame-wrap">
+                    <!-- Subtle Radial Glow & Orbit Ring Behind Portrait -->
+                    <div class="hero-portrait-glow" aria-hidden="true"></div>
+                    <div class="hero-portrait-orbit hero-portrait-orbit--outer" aria-hidden="true">
+                        <span class="hero-orbit-node hero-orbit-node--a"></span>
+                        <span class="hero-orbit-node hero-orbit-node--b"></span>
+                    </div>
+                    <div class="hero-portrait-ring" aria-hidden="true"></div>
+
+                    <div class="hero-frame-gradient-border" id="heroPortraitTilt">
+                        <div class="hero-frame-surface">
+                            <div class="hero-frame-media">
+                                {% if profile and profile.profile_image %}
+                                    <img src="{{ profile.profile_image.url }}"
+                                         alt="{{ profile.full_name }}"
+                                         class="hero-frame-img"
+                                         loading="eager"
+                                         decoding="async">
+                                {% else %}
+                                    <div class="hero-frame-placeholder">
+                                        <span>{{ profile.full_name|default:"VK"|slice:":2"|upper }}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="hero-frame-caption">
+                                <div class="hero-frame-caption-top">
+                                    <div class="hero-frame-name">{{ profile.full_name|default:"Vishal Kolate" }}</div>
+                                    <span class="hero-frame-verified" aria-hidden="true"></span>
+                                </div>
+                                {% if profile and profile.location %}
+                                    <div class="hero-frame-location">
+                                        <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                                        <span>{{ profile.location }}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

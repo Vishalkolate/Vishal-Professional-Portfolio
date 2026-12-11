@@ -1,0 +1,102 @@
+{% if certifications %}
+<section id="certifications" class="portfolio-section section-surface-soft">
+    <div class="container portfolio-container">
+        <div class="section-header-editorial reveal-up">
+            <span class="section-eyebrow">07 / Verified Credentials</span>
+            <h2 class="section-heading-editorial">Certifications</h2>
+            <p class="section-lead-editorial">Completed technical certifications and full-stack training credentials. Click any certificate to inspect full details.</p>
+        </div>
+
+        <div class="cert-gallery-grid">
+            {% for cert in certifications %}
+                <article class="cert-gallery-item reveal-fade">
+                    {% if cert.certificate_image %}
+                        <button type="button"
+                                class="cert-frame-btn js-cert-preview"
+                                data-bs-toggle="modal"
+                                data-bs-target="#certPreviewModal"
+                                data-cert-title="{{ cert.title }}"
+                                data-cert-issuer="{{ cert.issuing_organization }}"
+                                data-cert-date="{% if cert.issue_date %}{{ cert.issue_date|date:'M Y' }}{% endif %}"
+                                data-cert-img="{{ cert.certificate_image.url }}"
+                                data-cert-url="{{ cert.credential_url }}"
+                                aria-label="Preview {{ cert.title }}">
+                            <img src="{{ cert.certificate_image.url }}"
+                                 alt="{{ cert.title }}"
+                                 class="cert-frame-img"
+                                 decoding="async">
+                            <span class="cert-zoom-chip">
+                                <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
+                                <span>Preview</span>
+                            </span>
+                        </button>
+                    {% endif %}
+
+                    <div class="cert-caption-block">
+                        <div class="cert-issuer-line">{{ cert.issuing_organization }}</div>
+                        <h3 class="cert-title-line">{{ cert.title }}</h3>
+
+                        <div class="cert-meta-actions">
+                            <span class="font-mono">
+                                {% if cert.issue_date %}{{ cert.issue_date|date:"M Y" }}{% endif %}
+                                {% if cert.credential_id %}{% if cert.issue_date %} &middot; {% endif %}{{ cert.credential_id }}{% endif %}
+                            </span>
+
+                            <div class="d-inline-flex align-items-center gap-3">
+                                {% if cert.certificate_image %}
+                                    <button type="button"
+                                            class="cert-preview-inline js-cert-preview"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#certPreviewModal"
+                                            data-cert-title="{{ cert.title }}"
+                                            data-cert-issuer="{{ cert.issuing_organization }}"
+                                            data-cert-date="{% if cert.issue_date %}{{ cert.issue_date|date:'M Y' }}{% endif %}"
+                                            data-cert-img="{{ cert.certificate_image.url }}"
+                                            data-cert-url="{{ cert.credential_url }}">
+                                        <span>Preview</span>
+                                    </button>
+                                {% endif %}
+
+                                {% if cert.credential_url %}
+                                    <a href="{{ cert.credential_url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="cert-verify-link">
+                                        <span>Verify</span>
+                                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Certificate Lightbox Modal -->
+<div class="modal fade" id="certPreviewModal" tabindex="-1" aria-labelledby="certPreviewModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-lg); overflow: hidden;">
+            <div class="modal-header border-bottom" style="border-color: var(--color-border);">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0" id="certPreviewModalTitle">Certificate</h5>
+                    <small id="certPreviewModalMeta" class="text-secondary font-mono"></small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3 text-center" style="background-color: var(--color-soft-white);">
+                <img id="certPreviewModalImg" src="" alt="" class="img-fluid rounded border" style="max-height: 75vh;">
+            </div>
+            <div class="modal-footer justify-content-between border-top" style="border-color: var(--color-border);">
+                <button type="button" class="btn-editorial btn-editorial-secondary btn-editorial-sm" data-bs-dismiss="modal">Close</button>
+                <a id="certPreviewModalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-editorial btn-editorial-primary btn-editorial-sm d-none">
+                    <i class="bi bi-patch-check" aria-hidden="true"></i>
+                    <span>Verify Credential</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}

@@ -1,0 +1,37 @@
+<section id="contact-cta" class="vk-cta-section" aria-labelledby="contactCtaHeading">
+    <div class="container portfolio-container">
+        <div class="row align-items-center justify-content-between g-4 g-lg-5">
+            <div class="col-lg-7">
+                <div class="vk-cta-label vk-cta-anim-fade">
+                    <span class="vk-cta-label__dot" aria-hidden="true"></span>
+                    <span>AVAILABLE FOR FULL STACK OPPORTUNITIES</span>
+                </div>
+
+                <h2 id="contactCtaHeading" class="vk-cta-heading vk-cta-anim-up">
+                    <span class="vk-cta-heading__primary">Have a Project in Mind?</span>
+                    <span class="vk-cta-heading__accent">Let's Connect.</span>
+                </h2>
+
+                <p class="vk-cta-desc vk-cta-anim-fade-delay">
+                    {{ profile.career_objective|default:"To become a professional Full Stack Developer and build responsive, user-friendly web applications using modern technologies." }}
+                </p>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="vk-cta-actions vk-cta-anim-actions">
+                    <a href="#contact" class="vk-cta-btn-primary btn-magnetic">
+                        <span>Contact Me</span>
+                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+
+                    {% if profile and profile.email %}
+                        <a href="mailto:{{ profile.email }}" class="vk-cta-btn-secondary">
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                            <span>Email Me</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

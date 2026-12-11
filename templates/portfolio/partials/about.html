@@ -1,0 +1,80 @@
+{% if profile %}
+<section id="about" class="portfolio-section section-surface-midnight">
+    <div class="container portfolio-container">
+        <div class="row g-5 align-items-start">
+            <!-- Left: Personal Story, Career Objective & Biography -->
+            <div class="col-lg-7">
+                <div class="section-header-editorial mb-4 reveal-up">
+                    <span class="section-eyebrow">01 / Personal Story</span>
+                    <h2 class="section-heading-editorial">About Me</h2>
+                </div>
+
+                {% if profile.career_objective %}
+                    <p class="about-objective-lead reveal-up">
+                        {{ profile.career_objective }}
+                    </p>
+                {% endif %}
+
+                {% if profile.bio %}
+                    <div class="about-biography reveal-fade">{{ profile.bio }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Right: Structured Personal Information, Location, Education Status & Career Focus -->
+            <div class="col-lg-5 reveal-mask">
+                <div class="about-info-column">
+                    <div class="about-info-header">Personal Information</div>
+
+                    <ul class="about-spec-list">
+                        <li>
+                            <span class="about-spec-label">Name</span>
+                            <span class="about-spec-value">{{ profile.full_name }}</span>
+                        </li>
+                        <li>
+                            <span class="about-spec-label">Career Focus</span>
+                            <span class="about-spec-value">{{ profile.headline }} &mdash; Python, Django &amp; MySQL</span>
+                        </li>
+                        <li>
+                            <span class="about-spec-label">Location</span>
+                            <span class="about-spec-value">{{ profile.location }}</span>
+                        </li>
+                        {% if educations %}
+                            {% with current_edu=educations.0 %}
+                                <li>
+                                    <span class="about-spec-label">Education Status</span>
+                                    <span class="about-spec-value">
+                                        {{ current_edu.degree }} &middot; {{ current_edu.get_status_display }}
+                                    </span>
+                                </li>
+                            {% endwith %}
+                        {% endif %}
+                        {% if profile.email %}
+                            <li>
+                                <span class="about-spec-label">Email</span>
+                                <span class="about-spec-value">
+                                    <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+                                </span>
+                            </li>
+                        {% endif %}
+                        {% if profile.phone %}
+                            <li>
+                                <span class="about-spec-label">Phone</span>
+                                <span class="about-spec-value">{{ profile.phone }}</span>
+                            </li>
+                        {% endif %}
+                    </ul>
+
+                    {% if profile.resume %}
+                        <div class="mt-4 pt-3" style="border-top: 1px solid var(--color-border-dark);">
+                            <a href="{% url 'portfolio:download_resume' %}" class="btn-editorial btn-editorial-dark-outline w-100">
+                                <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i>
+                                <span>Download Resume (PDF)</span>
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}

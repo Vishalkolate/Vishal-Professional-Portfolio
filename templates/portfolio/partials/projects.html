@@ -1,0 +1,17 @@
+{% if projects %}
+<section id="projects" class="portfolio-section section-surface-midnight">
+    <div class="container portfolio-container">
+        <div class="section-header-editorial reveal-up">
+            <span class="section-eyebrow">06 / Case Studies</span>
+            <h2 class="section-heading-editorial">Featured Projects</h2>
+            <p class="section-lead-editorial">Full-stack Django and MySQL applications presented with full-width interface previews and technical breakdowns.</p>
+        </div>
+
+        <div class="projects-stack">
+            {% for project in projects %}
+                {% include 'portfolio/partials/_project_showcase_card.html' with project=project project_number=forloop.counter|stringformat:"02d" %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}

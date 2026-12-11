@@ -1,0 +1,92 @@
+<article class="vk-project-showcase reveal-up">
+    <!-- Top Section: Full-Width Browser-Window Screenshot Frame -->
+    <div class="vk-project-browser">
+        <div class="vk-project-browser__bar">
+            <div class="vk-project-browser__dots" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <div class="vk-project-browser__title">{{ project.title }}</div>
+            <span class="vk-project-browser__num tabular-nums">{{ project_number }}</span>
+        </div>
+
+        <div class="vk-project-browser__media reveal-mask">
+            {% if project.image %}
+                <img src="{{ project.image.url }}"
+                     alt="{{ project.title }}"
+                     class="vk-project-browser__img"
+                     decoding="async">
+            {% else %}
+                <div class="vk-project-browser__placeholder">
+                    <span class="vk-project-browser__placeholder-tag">// PROJECT {{ project_number }}</span>
+                    <div class="vk-project-browser__placeholder-title">{{ project.title }}</div>
+                    {% if project.short_description %}
+                        <p class="vk-project-browser__placeholder-sub">{{ project.short_description }}</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Bottom Section: Deep Navy (#101C33) Two-Column Project Information -->
+    <div class="vk-project-body reveal-up">
+        <div class="row g-4 align-items-start">
+            <!-- Left Column: Project Number, Category, Title, Summary, Actions -->
+            <div class="col-lg-5">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="vk-project-num">PROJECT {{ project_number }}</span>
+                    <span class="vk-project-category-badge">
+                        {% if project.is_featured %}Featured Application{% else %}Web Application{% endif %}
+                    </span>
+                </div>
+
+                <h3 class="vk-project-title">{{ project.title }}</h3>
+
+                {% if project.short_description %}
+                    <p class="vk-project-short">{{ project.short_description }}</p>
+                {% endif %}
+
+                {% if project.github_url or project.live_url %}
+                    <div class="vk-project-actions">
+                        {% if project.github_url %}
+                            <a href="{{ project.github_url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="vk-project-btn-github">
+                                <i class="bi bi-github" aria-hidden="true"></i>
+                                <span>GitHub</span>
+                            </a>
+                        {% endif %}
+                        {% if project.live_url %}
+                            <a href="{{ project.live_url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="vk-project-btn-demo btn-magnetic">
+                                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                                <span>Live Demo</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Column: Detailed Description & Technology Tags -->
+            <div class="col-lg-7">
+                {% if project.description %}
+                    <p class="vk-project-desc">{{ project.description }}</p>
+                {% endif %}
+
+                {% with project_skills=project.skills.all %}
+                    {% if project_skills %}
+                        <div class="vk-project-tags-wrap">
+                            {% for skill in project_skills %}
+                                <span class="vk-project-tag reveal-fade">{{ skill.name }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+</article>

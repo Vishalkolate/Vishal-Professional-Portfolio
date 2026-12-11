@@ -1,0 +1,143 @@
+<header id="portfolioNavbar" class="vk-navbar">
+    <div class="container portfolio-container vk-navbar__shell">
+        <nav class="vk-navbar__bar vk-navbar__inner" aria-label="Primary navigation">
+            <!-- Brand Lockup -->
+            <a class="vk-brand" href="#hero" aria-label="{{ profile.full_name|default:'Vishal Kolate' }} Home">
+                <span class="vk-brand__mark" aria-hidden="true">
+                    <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="vkBrandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#8B5CF6"/>
+                                <stop offset="100%" stop-color="#D946EF"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="36" height="36" rx="9" fill="#111827"/>
+                        <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="8.25" stroke="url(#vkBrandGrad)" stroke-opacity="0.6" stroke-width="1.2"/>
+                        <path d="M8.5 11.5L13.3 24.5H15.8L20.6 11.5H17.8L14.55 20.8L11.3 11.5H8.5Z" fill="#F8FAFC"/>
+                        <path d="M22 11.5V24.5H24.5V19.2L28.3 24.5H31.3L26.8 18.2L31 11.5H28L24.5 16.9V11.5H22Z" fill="#F8FAFC"/>
+                        <circle cx="29.5" cy="7" r="2.2" fill="#D946EF"/>
+                    </svg>
+                </span>
+                <span class="vk-brand__text">
+                    <span class="vk-brand__name">{{ profile.full_name|default:"Vishal Kolate" }}</span>
+                </span>
+            </a>
+
+            <!-- Desktop Centered Navigation Rail -->
+            <div class="vk-nav-center d-none d-lg-flex">
+                <ul class="vk-nav-list" id="vkDesktopNavList">
+                    <li class="vk-nav-item"><a class="nav-link vk-nav-link active" href="#hero">Home</a></li>
+                    <li class="vk-nav-item"><a class="nav-link vk-nav-link" href="#about">About</a></li>
+                    <li class="vk-nav-item"><a class="nav-link vk-nav-link" href="#skills">Skills</a></li>
+                    {% if career_roles %}
+                        <li class="vk-nav-item"><a class="nav-link vk-nav-link" href="#career-roles">Roles</a></li>
+                    {% endif %}
+                    <li class="vk-nav-item"><a class="nav-link vk-nav-link" href="#education">Education</a></li>
+                    <li class="vk-nav-item"><a class="nav-link vk-nav-link" href="#internship">Internship</a></li>
+                    {% if experiences %}
+                        <li class="vk-nav-item"><a class="nav-link vk-nav-link" href="#experience">Experience</a></li>
+                    {% endif %}
+                    <li class="vk-nav-item"><a class="nav-link vk-nav-link" href="#projects">Projects</a></li>
+                    {% if certifications %}
+                        <li class="vk-nav-item"><a class="nav-link vk-nav-link" href="#certifications">Certifications</a></li>
+                    {% endif %}
+                    <li class="vk-nav-item"><a class="nav-link vk-nav-link" href="#contact">Contact</a></li>
+                    <li class="vk-nav-indicator" id="vkNavIndicator" aria-hidden="true"></li>
+                </ul>
+            </div>
+
+            <!-- Desktop Right CTA & Mobile Toggle -->
+            <div class="vk-navbar__actions">
+                <a class="vk-nav-cta d-none d-lg-inline-flex" href="#contact">
+                    <span>Contact Me</span>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+
+                <button id="mobileMenuOpenBtn"
+                        type="button"
+                        class="vk-nav-toggle d-lg-none"
+                        aria-controls="mobileNavDrawer"
+                        aria-expanded="false"
+                        aria-label="Open navigation menu">
+                    <span class="vk-nav-toggle__label">Menu</span>
+                    <span class="vk-nav-toggle__bars" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                    </span>
+                </button>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<!-- Mobile Slide-in Navigation Backdrop -->
+<div id="mobileDrawerBackdrop" class="vk-drawer-backdrop" aria-hidden="true"></div>
+
+<!-- Mobile Slide-in Navigation Drawer -->
+<aside id="mobileNavDrawer"
+       class="vk-drawer"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="mobileDrawerTitle"
+       aria-hidden="true"
+       tabindex="-1">
+    <div class="vk-drawer__header">
+        <div class="vk-brand">
+            <span class="vk-brand__mark" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="36" height="36" rx="9" fill="#111827"/>
+                    <path d="M8.5 11.5L13.3 24.5H15.8L20.6 11.5H17.8L14.55 20.8L11.3 11.5H8.5Z" fill="#F8FAFC"/>
+                    <path d="M22 11.5V24.5H24.5V19.2L28.3 24.5H31.3L26.8 18.2L31 11.5H28L24.5 16.9V11.5H22Z" fill="#F8FAFC"/>
+                    <circle cx="29.5" cy="7" r="2.2" fill="#D946EF"/>
+                </svg>
+            </span>
+            <span id="mobileDrawerTitle" class="vk-brand__name">{{ profile.full_name|default:"Vishal Kolate" }}</span>
+        </div>
+
+        <button id="mobileMenuCloseBtn"
+                type="button"
+                class="vk-drawer__close"
+                aria-label="Close navigation menu">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <nav class="vk-drawer__body" aria-label="Mobile navigation">
+        <ul class="vk-drawer__list">
+            <li><a class="nav-link vk-drawer__link active" href="#hero"><span class="vk-drawer__index">01</span><span class="vk-drawer__text">Home</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>
+            <li><a class="nav-link vk-drawer__link" href="#about"><span class="vk-drawer__index">02</span><span class="vk-drawer__text">About</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>
+            <li><a class="nav-link vk-drawer__link" href="#skills"><span class="vk-drawer__index">03</span><span class="vk-drawer__text">Skills</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>
+            {% if career_roles %}
+                <li><a class="nav-link vk-drawer__link" href="#career-roles"><span class="vk-drawer__index">&bull;</span><span class="vk-drawer__text">Career Roles</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>
+            {% endif %}
+            <li><a class="nav-link vk-drawer__link" href="#education"><span class="vk-drawer__index">04</span><span class="vk-drawer__text">Education</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>
+            <li><a class="nav-link vk-drawer__link" href="#internship"><span class="vk-drawer__index">05</span><span class="vk-drawer__text">Internship</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>
+            {% if experiences %}
+                <li><a class="nav-link vk-drawer__link" href="#experience"><span class="vk-drawer__index">06</span><span class="vk-drawer__text">Experience</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>
+            {% endif %}
+            <li><a class="nav-link vk-drawer__link" href="#projects"><span class="vk-drawer__index">{% if experiences %}07{% else %}06{% endif %}</span><span class="vk-drawer__text">Projects</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>
+            {% if certifications %}
+                <li><a class="nav-link vk-drawer__link" href="#certifications"><span class="vk-drawer__index">{% if experiences %}08{% else %}07{% endif %}</span><span class="vk-drawer__text">Certifications</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>
+            {% endif %}
+            <li><a class="nav-link vk-drawer__link" href="#contact"><span class="vk-drawer__index">{% if experiences and certifications %}09{% elif experiences or certifications %}08{% else %}07{% endif %}</span><span class="vk-drawer__text">Contact</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>
+        </ul>
+    </nav>
+
+    <div class="vk-drawer__footer">
+        <a href="#contact" class="vk-drawer__cta">
+            <span>Contact Me</span>
+            <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+        </a>
+        {% if profile and profile.resume %}
+            <a href="{% url 'portfolio:download_resume' %}" class="vk-drawer__secondary-cta">
+                <i class="bi bi-download" aria-hidden="true"></i>
+                <span>Download Resume</span>
+            </a>
+        {% endif %}
+        {% if profile and profile.email %}
+            <div class="vk-drawer__meta">
+                <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+            </div>
+        {% endif %}
+    </div>
+</aside>
