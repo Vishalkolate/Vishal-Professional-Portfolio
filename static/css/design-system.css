@@ -12,7 +12,10 @@
     --vk-purple-hover: #7C3AED;
     --vk-violet: #A855F7;
     --vk-violet-light: #C084FC;
-    --vk-pink-accent: #E879F9;
+    --vk-pink-accent: #E94BCE;
+    --vk-pink-gradient: #EC4899;
+    --vk-violet-deep: #7C3AED;
+    --vk-gradient-accent: linear-gradient(90deg, #EC4899, #A855F7, #7C3AED);
     --vk-text-main: #F8FAFC;
     --vk-text-secondary: #B8AFC9;
     --vk-border: rgba(192, 132, 252, 0.16);

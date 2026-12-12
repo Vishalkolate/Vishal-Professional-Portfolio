@@ -262,11 +262,27 @@ $(function () {
             item.style.transitionDelay = `${Math.min(idx * 70, 210)}ms`;
         });
 
-        // Stagger individual skill items inside each category stack
+        // Stagger skill category panels & individual skill items
+        document.querySelectorAll('.skill-bento-grid .skill-cat-panel').forEach((panel, idx) => {
+            panel.style.transitionDelay = `${Math.min(idx * 70, 210)}ms`;
+        });
         document.querySelectorAll('.skill-items-stack').forEach((stack) => {
             stack.querySelectorAll('.skill-stagger-item').forEach((item, idx) => {
                 item.style.transitionDelay = `${Math.min(idx * 55, 275)}ms`;
             });
+        });
+
+        // Stagger project showcase cards
+        document.querySelectorAll('.projects-stack .vk-project-showcase').forEach((card, idx) => {
+            card.style.transitionDelay = `${Math.min(idx * 75, 225)}ms`;
+        });
+
+        // Stagger contact details and form field groups
+        document.querySelectorAll('.contact-left-panel .contact-detail-item').forEach((item, idx) => {
+            item.style.transitionDelay = `${Math.min(idx * 65, 195)}ms`;
+        });
+        document.querySelectorAll('#portfolioContactForm .contact-field-group').forEach((group, idx) => {
+            group.style.transitionDelay = `${Math.min(idx * 55, 220)}ms`;
         });
 
         // Stagger certificate gallery items
@@ -405,6 +421,48 @@ $(function () {
             heroPortraitTilt.addEventListener('mouseleave', () => {
                 heroPortraitTilt.style.transform = '';
             });
+        }
+    }
+
+    // 5c. Scroll-Driven Experience Timeline Progress & About Card Subtle Parallax
+    if (!prefersReducedMotion) {
+        const expTimeline = document.getElementById('expTimeline');
+        const aboutParallaxCard = document.querySelector('#about .about-info-column');
+        let scrollFxScheduled = false;
+
+        function updateScrollEffects() {
+            scrollFxScheduled = false;
+            const viewH = window.innerHeight || 800;
+
+            if (expTimeline) {
+                const rect = expTimeline.getBoundingClientRect();
+                const total = rect.height + viewH * 0.35;
+                const passed = viewH * 0.72 - rect.top;
+                const progress = total > 0 ? Math.max(0.08, Math.min(1, passed / total)) : 1;
+                expTimeline.style.setProperty('--exp-progress', progress.toFixed(3));
+            }
+
+            if (aboutParallaxCard && isFinePointer && window.innerWidth >= 992) {
+                const rect = aboutParallaxCard.getBoundingClientRect();
+                const centerOffset = (rect.top + rect.height / 2 - viewH / 2) / viewH;
+                const shiftY = Math.max(-14, Math.min(14, centerOffset * -18));
+                aboutParallaxCard.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
+            } else if (aboutParallaxCard) {
+                aboutParallaxCard.style.transform = '';
+            }
+        }
+
+        function scheduleScrollEffects() {
+            if (!scrollFxScheduled) {
+                scrollFxScheduled = true;
+                window.requestAnimationFrame(updateScrollEffects);
+            }
+        }
+
+        if (expTimeline || aboutParallaxCard) {
+            window.addEventListener('scroll', scheduleScrollEffects, { passive: true });
+            window.addEventListener('resize', scheduleScrollEffects, { passive: true });
+            updateScrollEffects();
         }
     }
 
