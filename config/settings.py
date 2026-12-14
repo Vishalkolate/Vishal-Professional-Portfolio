@@ -32,7 +32,7 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 
 if not SECRET_KEY:
     if DEBUG:
-        SECRET_KEY = 'django-insecure-dev-only-change-this-in-env-file'
+        SECRET_KEY = 'django-insecure-vishal-portfolio-local-development-key-2026'
     else:
         raise ImproperlyConfigured(
             'SECRET_KEY environment variable is missing. '
@@ -47,7 +47,7 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
         'ALLOWED_HOSTS',
-        '127.0.0.1,localhost'
+        'banj2c0005r219yw9rem-mysql.services.clever-cloud.com'
     ).split(',')
     if host.strip()
 ]
@@ -116,10 +116,10 @@ ASGI_APPLICATION = 'config.asgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.getenv('DB_NAME', 'vishal_portfolio_db'),
-        'USER': os.getenv('DB_USER', 'root'),
-        'PASSWORD': os.getenv('DB_PASSWORD', ''),
-        'HOST': os.getenv('DB_HOST', '127.0.0.1'),
+        'NAME': os.getenv('DB_NAME', 'banj2c0005r219yw9rem'),
+        'USER': os.getenv('DB_USER', 'ugpbwauk5ibfd59i'),
+        'PASSWORD': os.getenv('DB_PASSWORD', 'Kw7IsQ1d4x13DzH5lXFr'),
+        'HOST': os.getenv('DB_HOST', 'banj2c0005r219yw9rem-mysql.services.clever-cloud.com'),
         'PORT': os.getenv('DB_PORT', '3306'),
         'OPTIONS': {
             'charset': 'utf8mb4',
