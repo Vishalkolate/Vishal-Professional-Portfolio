@@ -2,33 +2,68 @@
 Django settings for Vishal Professional Portfolio project.
 """
 
+
 import os
 from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+# ============================================================
+# BASE DIRECTORY
+# ============================================================
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load environment variables from .env file in project root
+# ============================================================
+# ENVIRONMENT VARIABLES
+# ============================================================
+
 load_dotenv(BASE_DIR / '.env')
 
+# ============================================================
+# SECURITY SETTINGS
+# ============================================================
 
-# Security settings
-DEBUG = os.getenv('DEBUG', 'False').strip().lower() in ('true', '1', 'yes')
+DEBUG = os.getenv('DEBUG', 'False').strip().lower() in (
+    'true', '1', 'yes'
+)
 
 SECRET_KEY = os.getenv('SECRET_KEY')
+
 if not SECRET_KEY:
     if DEBUG:
         SECRET_KEY = 'django-insecure-dev-only-change-this-in-env-file'
     else:
-        raise ImproperlyConfigured('The SECRET_KEY environment variable must be set when DEBUG is False.')
+        raise ImproperlyConfigured(
+            'SECRET_KEY environment variable is missing. '
+            'Please add SECRET_KEY in Render Environment settings.'
+        )
+
+# ============================================================
+# ALLOWED HOSTS
+# ============================================================
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
+    for host in os.getenv(
+        'ALLOWED_HOSTS',
+        '127.0.0.1,localhost'
+    ).split(',')
     if host.strip()
 ]
+
+# ============================================================
+# CSRF TRUSTED ORIGINS
+# ============================================================
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        'CSRF_TRUSTED_ORIGINS', ''
+    ).split(',')
+    if origin.strip()
+]
+
 
 
 # Application definition
