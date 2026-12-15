@@ -28,7 +28,7 @@ DEBUG = os.getenv('DEBUG', 'False').strip().lower() in ('true', '1', 'yes')
 SECRET_KEY = os.getenv('SECRET_KEY')
 if not SECRET_KEY:
     if DEBUG:
-        SECRET_KEY = 'django-insecure-dev-only-change-this-in-env-file'
+        SECRET_KEY = 'n%th=@u(zzqn0%tbp%24ifctp=p+7_im=-*pi&!bf!o*7)0_8+'
     else:
         raise ImproperlyConfigured('The SECRET_KEY environment variable must be set when DEBUG is False.')
 
