@@ -114,17 +114,13 @@ DATABASES = {
         'PASSWORD': os.getenv('DB_PASSWORD'),
         'HOST': os.getenv('DB_HOST'),
         'PORT': os.getenv('DB_PORT', '3306'),
+
         'OPTIONS': {
             'charset': 'utf8mb4',
             'connect_timeout': 10,
-            'ssl': {
-                'ca': os.path.join(
-                    BASE_DIR,
-                    'certificates',
-                    'isrgrootx1.pem'
-                ),
-            },
         },
+
+        'CONN_MAX_AGE': 60,
     }
 }
 
