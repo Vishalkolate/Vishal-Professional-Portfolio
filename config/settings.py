@@ -5,6 +5,7 @@ Django settings for Vishal Professional Portfolio project.
 
 import os
 from pathlib import Path
+
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -100,7 +101,6 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    # Local Applications
     "portfolio.apps.PortfolioConfig",
     "dashboard.apps.DashboardConfig",
 ]
@@ -113,7 +113,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
 
-    # WhiteNoise - Static Files
+    # WhiteNoise must be immediately after SecurityMiddleware
     "whitenoise.middleware.WhiteNoiseMiddleware",
 
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -139,20 +139,16 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-
         "DIRS": [
             BASE_DIR / "templates",
         ],
-
         "APP_DIRS": True,
-
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.debug",
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-
                 "dashboard.context_processors.dashboard_notifications",
             ],
         },
@@ -175,7 +171,6 @@ ASGI_APPLICATION = "config.asgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.mysql",
-
         "NAME": os.getenv("DB_NAME"),
         "USER": os.getenv("DB_USER"),
         "PASSWORD": os.getenv("DB_PASSWORD"),
@@ -245,20 +240,16 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 
-# Source static files
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 
-# Collected static files for Render
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# WhiteNoise static file storage
 STORAGES = {
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
-
     "staticfiles": {
         "BACKEND": (
             "whitenoise.storage."
@@ -305,7 +296,6 @@ X_FRAME_OPTIONS = "DENY"
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
-# Render HTTPS proxy
 SECURE_PROXY_SSL_HEADER = (
     "HTTP_X_FORWARDED_PROTO",
     "https",
