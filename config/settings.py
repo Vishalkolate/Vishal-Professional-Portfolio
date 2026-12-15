@@ -109,16 +109,21 @@ ASGI_APPLICATION = 'config.asgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': _env('DB_NAME') or _env('MYSQL_ADDON_DB', 'vishal_portfolio_db'),
-        'USER': _env('DB_USER') or _env('MYSQL_ADDON_USER', 'root'),
-        'PASSWORD': os.getenv('DB_PASSWORD') if os.getenv('DB_PASSWORD') is not None else os.getenv('MYSQL_ADDON_PASSWORD', ''),
-        'HOST': _env('DB_HOST') or _env('MYSQL_ADDON_HOST', '127.0.0.1'),
-        'PORT': _env('DB_PORT') or _env('MYSQL_ADDON_PORT', '3306'),
-        'CONN_MAX_AGE': int(_env('DB_CONN_MAX_AGE', '60')),
-        'CONN_HEALTH_CHECKS': True,
+        'NAME': os.getenv('DB_NAME'),
+        'USER': os.getenv('DB_USER'),
+        'PASSWORD': os.getenv('DB_PASSWORD'),
+        'HOST': os.getenv('DB_HOST'),
+        'PORT': os.getenv('DB_PORT', '3306'),
         'OPTIONS': {
             'charset': 'utf8mb4',
-            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+            'connect_timeout': 10,
+            'ssl': {
+                'ca': os.path.join(
+                    BASE_DIR,
+                    'certificates',
+                    'isrgrootx1.pem'
+                ),
+            },
         },
     }
 }
