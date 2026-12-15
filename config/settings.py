@@ -44,23 +44,34 @@ if not SECRET_KEY:
 # ============================================================
 
 ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+]
+
+ALLOWED_HOSTS += [
     host.strip()
-    for host in os.getenv(
-        'ALLOWED_HOSTS',
-        'banj2c0005r219yw9rem-mysql.services.clever-cloud.com'
-    ).split(',')
+    for host in os.getenv("ALLOWED_HOSTS", "").split(",")
     if host.strip()
 ]
+
+RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME")
+
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 # ============================================================
 # CSRF TRUSTED ORIGINS
 # ============================================================
 
 CSRF_TRUSTED_ORIGINS = [
+    "https://vishal-professional-portfolio-1.onrender.com",
+]
+
+CSRF_TRUSTED_ORIGINS += [
     origin.strip()
     for origin in os.getenv(
-        'CSRF_TRUSTED_ORIGINS', ''
-    ).split(',')
+        "CSRF_TRUSTED_ORIGINS", ""
+    ).split(",")
     if origin.strip()
 ]
 
