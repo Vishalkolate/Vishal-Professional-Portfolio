@@ -28,7 +28,7 @@ DEBUG = os.getenv('DEBUG', 'False').strip().lower() in ('true', '1', 'yes')
 SECRET_KEY = os.getenv('SECRET_KEY')
 if not SECRET_KEY:
     if DEBUG:
-        SECRET_KEY = 'n%th=@u(zzqn0%tbp%24ifctp=p+7_im=-*pi&!bf!o*7)0_8+'
+        SECRET_KEY = 'eg^n#yezi5)q(rj36d59o3@zd7%11g^@2t*rej&qz^9u8u5)wb'
     else:
         raise ImproperlyConfigured('The SECRET_KEY environment variable must be set when DEBUG is False.')
 
