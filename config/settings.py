@@ -160,20 +160,119 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATIC_ROOT.mkdir(parents=True, exist_ok=True)
 
-STORAGES = {
-    'default': {
+# Media files & Persistent Cloud Storage (User-uploaded content)
+MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_URL = '/media/'
+
+_media_backend_pref = _env('MEDIA_STORAGE_BACKEND').lower()
+
+CLOUDINARY_URL = _env('CLOUDINARY_URL')
+CLOUDINARY_CLOUD_NAME = _env('CLOUDINARY_CLOUD_NAME')
+CLOUDINARY_API_KEY = _env('CLOUDINARY_API_KEY')
+CLOUDINARY_API_SECRET = _env('CLOUDINARY_API_SECRET')
+CLOUDINARY_MEDIA_PREFIX = _env('CLOUDINARY_MEDIA_PREFIX', 'media').strip('/')
+
+_has_cloudinary = bool(
+    CLOUDINARY_URL
+    or (CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET)
+)
+
+AWS_ACCESS_KEY_ID = _env('AWS_ACCESS_KEY_ID')
+AWS_SECRET_ACCESS_KEY = _env('AWS_SECRET_ACCESS_KEY')
+AWS_STORAGE_BUCKET_NAME = _env('AWS_STORAGE_BUCKET_NAME')
+AWS_S3_REGION_NAME = _env('AWS_S3_REGION_NAME')
+AWS_S3_ENDPOINT_URL = _env('AWS_S3_ENDPOINT_URL')
+AWS_S3_CUSTOM_DOMAIN = _env('AWS_S3_CUSTOM_DOMAIN')
+AWS_LOCATION = _env('AWS_LOCATION', 'media').strip('/')
+AWS_QUERYSTRING_AUTH = os.getenv('AWS_QUERYSTRING_AUTH', 'False').strip().lower() in ('true', '1', 'yes')
+AWS_DEFAULT_ACL = _env('AWS_DEFAULT_ACL') or None
+
+_has_s3 = bool(AWS_STORAGE_BUCKET_NAME and AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY)
+
+if _media_backend_pref == 'local':
+    _use_cloudinary = False
+    _use_s3 = False
+elif _media_backend_pref == 'cloudinary':
+    if not _has_cloudinary:
+        raise ImproperlyConfigured(
+            'MEDIA_STORAGE_BACKEND is set to "cloudinary" but Cloudinary credentials are missing.'
+        )
+    _use_cloudinary = True
+    _use_s3 = False
+elif _media_backend_pref == 's3':
+    if not _has_s3:
+        raise ImproperlyConfigured(
+            'MEDIA_STORAGE_BACKEND is set to "s3" but AWS/S3 credentials are missing.'
+        )
+    _use_cloudinary = False
+    _use_s3 = True
+else:
+    _use_cloudinary = _has_cloudinary
+    _use_s3 = (not _has_cloudinary) and _has_s3
+
+if _use_cloudinary:
+    import cloudinary
+
+    if CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET:
+        cloudinary.config(
+            cloud_name=CLOUDINARY_CLOUD_NAME,
+            api_key=CLOUDINARY_API_KEY,
+            api_secret=CLOUDINARY_API_SECRET,
+            secure=True,
+        )
+    else:
+        cloudinary.config(secure=True)
+
+    _cfg = cloudinary.config()
+    _resolved_cloud_name = CLOUDINARY_CLOUD_NAME or _cfg.cloud_name or ''
+    CLOUDINARY_STORAGE = {
+        'CLOUD_NAME': _resolved_cloud_name,
+        'API_KEY': CLOUDINARY_API_KEY or _cfg.api_key or '',
+        'API_SECRET': CLOUDINARY_API_SECRET or _cfg.api_secret or '',
+    }
+    if _resolved_cloud_name:
+        MEDIA_URL = f'https://res.cloudinary.com/{_resolved_cloud_name}/'
+
+    _default_storage = {
+        'BACKEND': 'config.storage.CloudinaryMediaStorage',
+    }
+elif _use_s3:
+    _s3_options = {
+        'access_key': AWS_ACCESS_KEY_ID,
+        'secret_key': AWS_SECRET_ACCESS_KEY,
+        'bucket_name': AWS_STORAGE_BUCKET_NAME,
+        'file_overwrite': False,
+        'querystring_auth': AWS_QUERYSTRING_AUTH,
+        'default_acl': AWS_DEFAULT_ACL,
+        'signature_version': 's3v4',
+    }
+    if AWS_LOCATION:
+        _s3_options['location'] = AWS_LOCATION
+    if AWS_S3_REGION_NAME:
+        _s3_options['region_name'] = AWS_S3_REGION_NAME
+    if AWS_S3_ENDPOINT_URL:
+        _s3_options['endpoint_url'] = AWS_S3_ENDPOINT_URL
+    if AWS_S3_CUSTOM_DOMAIN:
+        _s3_options['custom_domain'] = AWS_S3_CUSTOM_DOMAIN
+        _prefix = f'{AWS_LOCATION}/' if AWS_LOCATION else ''
+        MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{_prefix}'
+
+    _default_storage = {
+        'BACKEND': 'storages.backends.s3.S3Storage',
+        'OPTIONS': _s3_options,
+    }
+else:
+    _default_storage = {
         'BACKEND': 'django.core.files.storage.FileSystemStorage',
-    },
+    }
+
+STORAGES = {
+    'default': _default_storage,
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
     },
 }
 WHITENOISE_MANIFEST_STRICT = True
-
-
-# Media files (User-uploaded content)
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # Default primary key field type

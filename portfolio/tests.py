@@ -5,12 +5,21 @@ Tests for the public single-page portfolio, resume download, and contact form.
 import io
 import shutil
 import tempfile
+from pathlib import Path
+from unittest.mock import MagicMock, patch
 
+import cloudinary.exceptions
 from django.contrib.auth import get_user_model
+from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.templatetags.static import static
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
+
+from config.storage import CloudinaryMediaStorage
+from .apps import check_cloud_media_storage
 
 from .models import (
     CareerRole,
@@ -314,3 +323,152 @@ class PublicPortfolioTests(TestCase):
 
         body = res.content.decode('utf-8')
         self.assertLess(body.index('First Role'), body.index('Second Role'))
+
+    def test_default_profile_image_shown_only_when_no_image_uploaded(self):
+        default_img_url = static('images/default-profile.svg')
+
+        # When an image IS uploaded, the uploaded URL is shown and NOT the default image
+        res_with_img = self.client.get(reverse('portfolio:home'))
+        self.assertContains(res_with_img, self.profile.profile_image.url)
+        self.assertNotContains(res_with_img, default_img_url)
+        self.assertNotContains(res_with_img, 'hero-frame-img--default')
+
+        # When NO profile image is uploaded, the default profile image is shown
+        self.profile.profile_image = None
+        self.profile.save(update_fields=['profile_image'])
+        res_without_img = self.client.get(reverse('portfolio:home'))
+        self.assertContains(res_without_img, default_img_url)
+        self.assertContains(res_without_img, 'hero-frame-img--default')
+        self.assertNotContains(res_without_img, 'hero-frame-placeholder')
+
+        # When no Profile record exists at all, default profile image still renders cleanly
+        Profile.objects.all().delete()
+        res_no_profile = self.client.get(reverse('portfolio:home'))
+        self.assertContains(res_no_profile, default_img_url)
+        self.assertContains(res_no_profile, 'hero-frame-img--default')
+
+
+class CloudMediaStorageTests(TestCase):
+    """Verify persistent cloud media storage backend, deploy checks, and migration command."""
+
+    def setUp(self):
+        self.temp_media = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.temp_media, ignore_errors=True)
+
+    @override_settings(
+        CLOUDINARY_STORAGE={
+            'CLOUD_NAME': 'demo-cloud',
+            'API_KEY': 'demo-key',
+            'API_SECRET': 'demo-secret',
+        },
+        CLOUDINARY_MEDIA_PREFIX='media',
+    )
+    def test_cloudinary_media_storage_image_and_pdf_lifecycle(self):
+        storage = CloudinaryMediaStorage()
+
+        with patch('config.storage.cloudinary.uploader.upload') as mock_upload:
+            saved_img = storage._save('profile/vishu.jpeg', _make_image('vishu.jpeg'))
+            self.assertEqual(saved_img, 'profile/vishu.jpeg')
+            mock_upload.assert_called_once()
+            _, kwargs = mock_upload.call_args
+            self.assertEqual(kwargs['public_id'], 'media/profile/vishu')
+            self.assertEqual(kwargs['resource_type'], 'image')
+            self.assertTrue(kwargs['overwrite'])
+            self.assertTrue(kwargs['invalidate'])
+
+        with patch('config.storage.cloudinary.uploader.upload') as mock_upload:
+            saved_pdf = storage._save('resume/cv.pdf', _make_pdf('cv.pdf'))
+            self.assertEqual(saved_pdf, 'resume/cv.pdf')
+            _, kwargs = mock_upload.call_args
+            self.assertEqual(kwargs['public_id'], 'media/resume/cv.pdf')
+            self.assertEqual(kwargs['resource_type'], 'raw')
+
+        img_url = storage.url('profile/vishu.jpeg')
+        pdf_url = storage.url('resume/cv.pdf')
+        self.assertTrue(img_url.startswith('https://res.cloudinary.com/demo-cloud/image/upload/'))
+        self.assertTrue(img_url.endswith('/media/profile/vishu.jpeg'))
+        self.assertTrue(pdf_url.startswith('https://res.cloudinary.com/demo-cloud/raw/upload/'))
+        self.assertTrue(pdf_url.endswith('/media/resume/cv.pdf'))
+
+        with patch('config.storage.cloudinary.api.resource', return_value={'bytes': 1234}):
+            self.assertTrue(storage.exists('profile/vishu.jpeg'))
+            self.assertEqual(storage.size('profile/vishu.jpeg'), 1234)
+
+        with patch('config.storage.cloudinary.api.resource', side_effect=cloudinary.exceptions.NotFound('404')):
+            self.assertFalse(storage.exists('profile/missing.jpeg'))
+
+        mock_resp = MagicMock()
+        mock_resp.read.return_value = b'%PDF-1.4 test'
+        mock_cm = MagicMock()
+        mock_cm.__enter__.return_value = mock_resp
+        mock_cm.__exit__.return_value = False
+        with patch('config.storage.urllib.request.urlopen', return_value=mock_cm):
+            opened = storage._open('resume/cv.pdf', 'rb')
+            self.assertEqual(opened.read(), b'%PDF-1.4 test')
+
+        with patch('config.storage.cloudinary.uploader.destroy') as mock_destroy:
+            storage.delete('profile/vishu.jpeg')
+            mock_destroy.assert_called_once_with(
+                'media/profile/vishu',
+                resource_type='image',
+                invalidate=True,
+            )
+
+    @override_settings(DEBUG=False, STORAGES={'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'}, 'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'}})
+    def test_deploy_check_warns_for_local_media_in_production(self):
+        warnings = check_cloud_media_storage(None)
+        self.assertEqual(len(warnings), 1)
+        self.assertEqual(warnings[0].id, 'portfolio.W001')
+
+    @override_settings(DEBUG=False, STORAGES={'default': {'BACKEND': 'config.storage.CloudinaryMediaStorage'}, 'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'}})
+    def test_deploy_check_passes_when_cloud_storage_configured(self):
+        self.assertEqual(check_cloud_media_storage(None), [])
+
+    def test_migrate_media_to_cloud_command_uploads_existing_files_without_altering_db(self):
+        local_profile_dir = Path(self.temp_media) / 'profile'
+        local_profile_dir.mkdir(parents=True, exist_ok=True)
+        local_file = local_profile_dir / 'vishu.jpeg'
+        local_file.write_bytes(_make_image('vishu.jpeg').read())
+
+        with override_settings(MEDIA_ROOT=self.temp_media):
+            profile = Profile.objects.create(
+                full_name='Vishal Kolate',
+                headline='Full Stack Developer',
+                location='Shevgaon',
+                career_objective='Build apps.',
+                is_active=True,
+            )
+            Profile.objects.filter(pk=profile.pk).update(profile_image='profile/vishu.jpeg')
+            profile.refresh_from_db()
+
+            cloud_store = {}
+
+            class FakeCloudStorage:
+                def exists(self, name):
+                    return name in cloud_store
+
+                def save(self, name, content):
+                    cloud_store[name] = content.read()
+                    return name
+
+                def delete(self, name):
+                    cloud_store.pop(name, None)
+
+            fake_storage = FakeCloudStorage()
+            out = io.StringIO()
+            with patch('portfolio.management.commands.migrate_media_to_cloud.default_storage', fake_storage):
+                call_command('migrate_media_to_cloud', stdout=out)
+
+            self.assertIn('profile/vishu.jpeg', cloud_store)
+            self.assertIn('[UPLOADED] profile/vishu.jpeg', out.getvalue())
+            profile.refresh_from_db()
+            self.assertEqual(profile.profile_image.name, 'profile/vishu.jpeg')
+            self.assertTrue(local_file.exists())
+
+            # Second run should skip already migrated file
+            out2 = io.StringIO()
+            with patch('portfolio.management.commands.migrate_media_to_cloud.default_storage', fake_storage):
+                call_command('migrate_media_to_cloud', stdout=out2)
+            self.assertIn('[SKIP] profile/vishu.jpeg', out2.getvalue())

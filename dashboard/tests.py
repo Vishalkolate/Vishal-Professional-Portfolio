@@ -5,8 +5,11 @@ Tests for Custom Admin Dashboard authentication, CRUD modules, file uploads, and
 import io
 import shutil
 import tempfile
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core.files.base import ContentFile
+from django.core.files.storage import Storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -518,3 +521,94 @@ class DashboardCrudAndUploadsTests(TestCase):
         del_res = self.client.post(reverse('dashboard:career_roles_delete', args=[role.pk]))
         self.assertRedirects(del_res, reverse('dashboard:career_roles_list'))
         self.assertFalse(CareerRole.objects.filter(pk=role.pk).exists())
+
+    def test_profile_text_update_does_not_reopen_or_delete_existing_image(self):
+        upload_res = self.client.post(
+            reverse('dashboard:profile'),
+            {
+                'full_name': 'Vishal Kolate',
+                'headline': 'Full Stack Developer',
+                'location': 'Shevgaon, Maharashtra',
+                'career_objective': 'Build responsive web applications.',
+                'profile_image': make_test_image('avatar.png'),
+                'is_active': True,
+            },
+        )
+        self.assertRedirects(upload_res, reverse('dashboard:profile'))
+        self.profile.refresh_from_db()
+        original_name = self.profile.profile_image.name
+
+        with patch('dashboard.forms.validate_image_file') as mock_validate:
+            text_res = self.client.post(
+                reverse('dashboard:profile'),
+                {
+                    'full_name': 'Vishal Kolate',
+                    'headline': 'Senior Full Stack Developer',
+                    'location': 'Shevgaon, Maharashtra',
+                    'career_objective': 'Build scalable cloud applications.',
+                    'is_active': True,
+                },
+            )
+            self.assertRedirects(text_res, reverse('dashboard:profile'))
+            mock_validate.assert_not_called()
+
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.profile_image.name, original_name)
+        self.assertTrue(self.profile.profile_image.storage.exists(original_name))
+
+    def test_profile_image_persists_across_local_disk_wipe_with_cloud_storage(self):
+        cloud_objects = {}
+
+        class InMemoryCloudStorage(Storage):
+            def _save(self, name, content):
+                norm = name.replace('\\', '/').lstrip('/')
+                cloud_objects[norm] = content.read()
+                return norm
+
+            def _open(self, name, mode='rb'):
+                norm = name.replace('\\', '/').lstrip('/')
+                if norm not in cloud_objects:
+                    raise FileNotFoundError(name)
+                return ContentFile(cloud_objects[norm], name=norm)
+
+            def exists(self, name):
+                return name.replace('\\', '/').lstrip('/') in cloud_objects
+
+            def delete(self, name):
+                cloud_objects.pop(name.replace('\\', '/').lstrip('/'), None)
+
+            def size(self, name):
+                return len(cloud_objects[name.replace('\\', '/').lstrip('/')])
+
+            def url(self, name):
+                norm = name.replace('\\', '/').lstrip('/')
+                return f'https://cdn.example.com/media/{norm}'
+
+        cloud_storage = InMemoryCloudStorage()
+        with patch.object(Profile._meta.get_field('profile_image'), 'storage', cloud_storage):
+            res = self.client.post(
+                reverse('dashboard:profile'),
+                {
+                    'full_name': 'Vishal Kolate',
+                    'headline': 'Full Stack Developer',
+                    'location': 'Shevgaon, Maharashtra',
+                    'career_objective': 'Build responsive web applications.',
+                    'profile_image': make_test_image('persistent_avatar.png'),
+                    'is_active': True,
+                },
+            )
+            self.assertRedirects(res, reverse('dashboard:profile'))
+            self.profile.refresh_from_db()
+            stored_name = self.profile.profile_image.name
+
+            # Simulate Render ephemeral local filesystem wipe (server restart / redeploy)
+            shutil.rmtree(self.temp_media, ignore_errors=True)
+
+            self.assertTrue(cloud_storage.exists(stored_name))
+            self.assertEqual(
+                self.profile.profile_image.url,
+                f'https://cdn.example.com/media/{stored_name}',
+            )
+            home_res = self.client.get(reverse('portfolio:home'))
+            self.assertContains(home_res, f'https://cdn.example.com/media/{stored_name}')
+            self.assertNotContains(home_res, 'hero-frame-img--default')

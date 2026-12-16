@@ -2,10 +2,14 @@
 Utility helpers for file validation, safe file cleanup, and pagination.
 """
 
+import logging
 from pathlib import Path
 
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import UploadedFile
 from PIL import Image, UnidentifiedImageError
+
+logger = logging.getLogger(__name__)
 
 ALLOWED_IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp'}
 ALLOWED_PDF_EXTENSIONS = {'.pdf'}
@@ -29,7 +33,7 @@ def validate_image_file(uploaded_file, max_size_mb=MAX_IMAGE_SIZE_MB):
         raise ValidationError(f'Image file size must not exceed {max_size_mb} MB.')
 
     # Only run Pillow verification on newly uploaded files (InMemory/TemporaryUploadedFile)
-    if hasattr(uploaded_file, 'temporary_file_path') or hasattr(uploaded_file, 'file'):
+    if isinstance(uploaded_file, UploadedFile) or hasattr(uploaded_file, 'temporary_file_path'):
         try:
             pos = uploaded_file.tell() if hasattr(uploaded_file, 'tell') else 0
             with Image.open(uploaded_file) as img:
@@ -75,8 +79,8 @@ def delete_stored_file(file_field):
         name = file_field.name
         if storage.exists(name):
             storage.delete(name)
-    except OSError:
-        pass
+    except Exception as exc:
+        logger.warning('Failed to delete old stored file "%s": %s', getattr(file_field, 'name', ''), exc)
 
 
 def replace_old_files_if_changed(old_files, instance):

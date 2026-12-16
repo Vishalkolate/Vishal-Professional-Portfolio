@@ -4,6 +4,7 @@ Forms for Custom Admin Dashboard authentication and portfolio CRUD management.
 
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
+from django.core.files.uploadedfile import UploadedFile
 
 from portfolio.models import (
     CareerRole,
@@ -107,13 +108,13 @@ class ProfileForm(BootstrapFormMixin, forms.ModelForm):
 
     def clean_profile_image(self):
         image = self.cleaned_data.get('profile_image')
-        if image and hasattr(image, 'size'):
+        if isinstance(image, UploadedFile):
             validate_image_file(image)
         return image
 
     def clean_resume(self):
         resume = self.cleaned_data.get('resume')
-        if resume and hasattr(resume, 'size'):
+        if isinstance(resume, UploadedFile):
             validate_pdf_file(resume)
         return resume
 
@@ -211,7 +212,7 @@ class ProjectForm(BootstrapFormMixin, forms.ModelForm):
 
     def clean_image(self):
         image = self.cleaned_data.get('image')
-        if image and hasattr(image, 'size'):
+        if isinstance(image, UploadedFile):
             validate_image_file(image)
         return image
 
@@ -266,7 +267,7 @@ class CertificationForm(BootstrapFormMixin, forms.ModelForm):
 
     def clean_certificate_image(self):
         image = self.cleaned_data.get('certificate_image')
-        if image and hasattr(image, 'size'):
+        if isinstance(image, UploadedFile):
             validate_image_file(image)
         return image
 

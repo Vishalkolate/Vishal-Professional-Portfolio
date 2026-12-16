@@ -163,7 +163,9 @@ def download_resume(request):
         if not profile.resume.storage.exists(profile.resume.name):
             raise Http404('Resume file not found.')
         file_handle = profile.resume.open('rb')
-    except OSError as exc:
+    except Http404:
+        raise
+    except Exception as exc:
         raise Http404('Unable to access resume file.') from exc
 
     safe_name = f"{profile.full_name.replace(' ', '_')}_Resume.pdf"

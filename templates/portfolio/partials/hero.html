@@ -1,3 +1,4 @@
+{% load static %}
 <section id="hero" class="hero-editorial">
     <!-- AI-Inspired Light Ambient & Circuit Backdrop -->
     <div class="hero-ai-backdrop" aria-hidden="true">
@@ -162,9 +163,11 @@
                                          loading="eager"
                                          decoding="async">
                                 {% else %}
-                                    <div class="hero-frame-placeholder">
-                                        <span>{{ profile.full_name|default:"VK"|slice:":2"|upper }}</span>
-                                    </div>
+                                    <img src="{% static 'images/default-profile.svg' %}"
+                                         alt="{{ profile.full_name|default:'Vishal Kolate' }} default portrait"
+                                         class="hero-frame-img hero-frame-img--default"
+                                         loading="eager"
+                                         decoding="async">
                                 {% endif %}
                             </div>
                             <div class="hero-frame-caption">
