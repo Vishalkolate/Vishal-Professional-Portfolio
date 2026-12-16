@@ -2,9 +2,13 @@
 Views for Custom Admin Dashboard authentication, overview, CRUD modules, and inbox.
 """
 
+import logging
+
 from django.contrib import messages
 from django.contrib.auth import login, logout
+from django.core.exceptions import ImproperlyConfigured
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -12,6 +16,11 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
+
+try:
+    from cloudinary.exceptions import Error as CloudinaryError
+except ImportError:  # pragma: no cover
+    CloudinaryError = OSError
 
 from portfolio.models import (
     CareerRole,
@@ -29,9 +38,33 @@ from portfolio.models import (
 from .crud import CRUD_MODULES, build_search_q
 from .decorators import admin_required
 from .forms import CareerRoleForm, DashboardLoginForm, ProfileForm
-from .utils import delete_stored_file, replace_old_files_if_changed
+from .utils import (
+    delete_stored_file,
+    replace_old_files_if_changed,
+    safe_file_url,
+    snapshot_file_refs,
+)
 
+logger = logging.getLogger(__name__)
 ITEMS_PER_PAGE = 10
+
+
+def _save_form_with_media(form, old_files=None):
+    """Save form and clean up replaced media only after storage upload and DB write succeed."""
+    try:
+        with transaction.atomic():
+            saved = form.save()
+    except (OSError, ImproperlyConfigured, CloudinaryError) as exc:
+        logger.exception('Media upload failed while saving %s: %s', form.__class__.__name__, exc)
+        form.add_error(
+            None,
+            'Media upload to storage failed. Your existing files and data were preserved; please try again.',
+        )
+        return None
+
+    if old_files:
+        replace_old_files_if_changed(old_files, saved)
+    return saved
 
 
 def _get_module_config(module_key):
@@ -153,6 +186,8 @@ def dashboard_index(request):
             'active_nav': 'overview',
             'breadcrumbs': [('Overview', None)],
             'active_profile': active_profile,
+            'active_profile_image_url': safe_file_url(active_profile.profile_image) if active_profile else '',
+            'active_profile_resume_url': safe_file_url(active_profile.resume) if active_profile else '',
             'stats': stats,
             'unread_messages_count': unread_messages_count,
             'recent_messages': recent_messages,
@@ -169,21 +204,16 @@ def profile_manage(request):
     profile = Profile.objects.filter(is_active=True).first() or Profile.objects.first()
 
     if request.method == 'POST':
-        old_files = (
-            {
-                'profile_image': profile.profile_image,
-                'resume': profile.resume,
-            }
-            if profile
-            else {}
-        )
+        old_files = snapshot_file_refs(profile, ('profile_image', 'resume'))
         form = ProfileForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
-            saved_profile = form.save()
-            replace_old_files_if_changed(old_files, saved_profile)
-            messages.success(request, 'Profile information and media updated successfully.')
-            return redirect('dashboard:profile')
+            saved_profile = _save_form_with_media(form, old_files=old_files)
+            if saved_profile is not None:
+                messages.success(request, 'Profile information and media updated successfully.')
+                return redirect('dashboard:profile')
         messages.error(request, 'Please correct the errors below before saving your profile.')
+        if profile and profile.pk:
+            profile = Profile.objects.filter(pk=profile.pk).first()
     else:
         form = ProfileForm(instance=profile)
 
@@ -196,6 +226,8 @@ def profile_manage(request):
             'breadcrumbs': [('Profile & Resume', None)],
             'form': form,
             'profile': profile,
+            'profile_image_url': safe_file_url(profile.profile_image) if profile else '',
+            'profile_resume_url': safe_file_url(profile.resume) if profile else '',
         },
     )
 
@@ -274,9 +306,9 @@ def crud_create(request, module_key):
     if request.method == 'POST':
         form = form_class(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
-            messages.success(request, f"{cfg['title_singular']} created successfully.")
-            return redirect(f'dashboard:{module_key}_list')
+            if _save_form_with_media(form) is not None:
+                messages.success(request, f"{cfg['title_singular']} created successfully.")
+                return redirect(f'dashboard:{module_key}_list')
         messages.error(request, 'Please fix the validation errors below.')
     else:
         initial = cfg['initial_builder']() if cfg.get('initial_builder') else None
@@ -314,20 +346,20 @@ def crud_update(request, module_key, pk):
     file_fields = cfg.get('file_fields', ())
 
     if request.method == 'POST':
-        old_files = {field: getattr(instance, field, None) for field in file_fields}
+        old_files = snapshot_file_refs(instance, file_fields)
         form = form_class(request.POST, request.FILES, instance=instance)
         if form.is_valid():
-            saved = form.save()
-            replace_old_files_if_changed(old_files, saved)
-            messages.success(request, f"{cfg['title_singular']} updated successfully.")
-            return redirect(f'dashboard:{module_key}_list')
+            if _save_form_with_media(form, old_files=old_files) is not None:
+                messages.success(request, f"{cfg['title_singular']} updated successfully.")
+                return redirect(f'dashboard:{module_key}_list')
         messages.error(request, 'Please fix the validation errors below.')
+        instance = get_object_or_404(cfg['model'], pk=pk)
     else:
         form = form_class(instance=instance)
 
     preview_field = cfg.get('preview_field')
     preview_obj = getattr(instance, preview_field, None) if preview_field else None
-    preview_url = preview_obj.url if preview_obj else ''
+    preview_url = safe_file_url(preview_obj)
 
     return render(
         request,

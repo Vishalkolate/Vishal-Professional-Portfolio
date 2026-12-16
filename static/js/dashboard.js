@@ -1,5 +1,32 @@
 // Custom Admin Dashboard Interactive Scripts
 
+(function () {
+    function hideBrokenDashboardPreview(img) {
+        if (!img || !img.dataset || !img.dataset.fallbackHide) return;
+        const fallback = document.getElementById(img.dataset.fallbackHide);
+        img.classList.add('d-none');
+        if (fallback) fallback.classList.remove('d-none');
+    }
+
+    document.addEventListener(
+        'error',
+        (event) => {
+            if (event.target && event.target.tagName === 'IMG') {
+                hideBrokenDashboardPreview(event.target);
+            }
+        },
+        true
+    );
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('img[data-fallback-hide]').forEach((img) => {
+            if (img.getAttribute('src') && img.complete && img.naturalWidth === 0) {
+                hideBrokenDashboardPreview(img);
+            }
+        });
+    });
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
     const htmlEl = document.documentElement;
     const body = document.body;

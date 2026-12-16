@@ -156,10 +156,12 @@
                     <div class="hero-frame-gradient-border" id="heroPortraitTilt">
                         <div class="hero-frame-surface">
                             <div class="hero-frame-media">
-                                {% if profile and profile.profile_image %}
-                                    <img src="{{ profile.profile_image.url }}"
+                                {% if profile and profile_image_url %}
+                                    <img src="{{ profile_image_url }}"
                                          alt="{{ profile.full_name }}"
                                          class="hero-frame-img"
+                                         data-fallback-default="1"
+                                         data-fallback-alt="{{ profile.full_name|default:'Vishal Kolate' }} default portrait"
                                          loading="eager"
                                          decoding="async">
                                 {% else %}

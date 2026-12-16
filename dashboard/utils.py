@@ -6,6 +6,7 @@ import logging
 from pathlib import Path
 
 from django.core.exceptions import ValidationError
+from django.core.files.storage import FileSystemStorage
 from django.core.files.uploadedfile import UploadedFile
 from PIL import Image, UnidentifiedImageError
 
@@ -70,25 +71,59 @@ def validate_pdf_file(uploaded_file, max_size_mb=MAX_PDF_SIZE_MB):
     return uploaded_file
 
 
-def delete_stored_file(file_field):
-    """Safely delete a stored file from media storage if it exists."""
+def safe_file_url(file_field, check_local_exists=True):
+    """Return a valid URL for a FieldFile, or '' if missing on local storage or invalid."""
     if not file_field or not getattr(file_field, 'name', None):
-        return
+        return ''
     try:
         storage = file_field.storage
-        name = file_field.name
+        if check_local_exists and isinstance(storage, FileSystemStorage):
+            if not storage.exists(file_field.name):
+                return ''
+        return file_field.url or ''
+    except Exception as exc:
+        logger.warning('Failed to resolve URL for "%s": %s', getattr(file_field, 'name', ''), exc)
+        return ''
+
+
+def snapshot_file_refs(instance, field_names):
+    """Capture immutable (name, storage) pairs for file fields before form binding."""
+    if not instance:
+        return {}
+    refs = {}
+    for field_name in field_names:
+        file_field = getattr(instance, field_name, None)
+        name = getattr(file_field, 'name', None) if file_field else None
+        if name:
+            refs[field_name] = (name, file_field.storage)
+    return refs
+
+
+def delete_stored_file(file_ref):
+    """Safely delete a stored file (FieldFile or (name, storage) tuple) from media storage."""
+    if not file_ref:
+        return
+    if isinstance(file_ref, tuple):
+        name, storage = file_ref
+    else:
+        name = getattr(file_ref, 'name', None)
+        storage = getattr(file_ref, 'storage', None)
+    if not name or storage is None:
+        return
+    try:
         if storage.exists(name):
             storage.delete(name)
     except Exception as exc:
-        logger.warning('Failed to delete old stored file "%s": %s', getattr(file_field, 'name', ''), exc)
+        logger.warning('Failed to delete old stored file "%s": %s', name, exc)
 
 
 def replace_old_files_if_changed(old_files, instance):
     """Delete any previously stored file whose field value changed or was cleared."""
-    for field_name, old_file in old_files.items():
-        if not old_file or not getattr(old_file, 'name', None):
+    for field_name, old_ref in old_files.items():
+        old_name = old_ref[0] if isinstance(old_ref, tuple) else getattr(old_ref, 'name', None)
+        if not old_name:
             continue
         new_file = getattr(instance, field_name, None)
         new_name = getattr(new_file, 'name', None) if new_file else None
-        if new_name != old_file.name:
-            delete_stored_file(old_file)
+        if new_name != old_name:
+            delete_stored_file(old_ref)

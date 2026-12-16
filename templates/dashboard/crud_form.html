@@ -91,6 +91,7 @@
                     <img id="crudImagePreview"
                          src="{{ preview_url }}"
                          alt="Image preview"
+                         data-fallback-hide="crudImageEmpty"
                          class="img-fluid rounded border {% if not preview_url %}d-none{% endif %}"
                          style="max-height: 240px; object-fit: cover;">
                     <div id="crudImageEmpty" class="empty-state-box py-4 {% if preview_url %}d-none{% endif %}">

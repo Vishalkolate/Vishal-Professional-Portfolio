@@ -347,6 +347,21 @@ class PublicPortfolioTests(TestCase):
         self.assertContains(res_no_profile, default_img_url)
         self.assertContains(res_no_profile, 'hero-frame-img--default')
 
+    def test_missing_local_profile_image_falls_back_gracefully_without_modifying_db(self):
+        default_img_url = static('images/default-profile.svg')
+        Profile.objects.filter(pk=self.profile.pk).update(profile_image='profile/Professional_Photo.png')
+        self.profile.refresh_from_db()
+
+        res = self.client.get(reverse('portfolio:home'))
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, default_img_url)
+        self.assertContains(res, 'hero-frame-img--default')
+        self.assertNotContains(res, '/media/profile/Professional_Photo.png')
+
+        # Database record must NOT be overwritten or cleared by fallback rendering
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.profile_image.name, 'profile/Professional_Photo.png')
+
 
 class CloudMediaStorageTests(TestCase):
     """Verify persistent cloud media storage backend, deploy checks, and migration command."""
@@ -398,6 +413,20 @@ class CloudMediaStorageTests(TestCase):
 
         with patch('config.storage.cloudinary.api.resource', side_effect=cloudinary.exceptions.NotFound('404')):
             self.assertFalse(storage.exists('profile/missing.jpeg'))
+
+        with patch('config.storage.cloudinary.api.resource', side_effect=cloudinary.exceptions.Error('rate limited')):
+            self.assertFalse(storage.exists('profile/vishu.jpeg'))
+
+        # Verify CLOUDINARY_URL fallback configuration and already-absolute URL pass-through
+        with override_settings(
+            CLOUDINARY_STORAGE={},
+            CLOUDINARY_URL='cloudinary://url-key:url-secret@url-cloud',
+        ):
+            url_storage = CloudinaryMediaStorage()
+            self.assertEqual(
+                url_storage.url('https://res.cloudinary.com/url-cloud/image/upload/v1/media/profile/pic.png'),
+                'https://res.cloudinary.com/url-cloud/image/upload/v1/media/profile/pic.png',
+            )
 
         mock_resp = MagicMock()
         mock_resp.read.return_value = b'%PDF-1.4 test'

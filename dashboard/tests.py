@@ -612,3 +612,47 @@ class DashboardCrudAndUploadsTests(TestCase):
             home_res = self.client.get(reverse('portfolio:home'))
             self.assertContains(home_res, f'https://cdn.example.com/media/{stored_name}')
             self.assertNotContains(home_res, 'hero-frame-img--default')
+            self.assertContains(home_res, 'data-fallback-default="1"')
+
+    def test_failed_image_upload_preserves_existing_profile_image(self):
+        class FailingUploadStorage(Storage):
+            def __init__(self):
+                self.files = {'profile/existing.png': b'valid-image'}
+                self.deleted = []
+
+            def _save(self, name, content):
+                raise OSError('Simulated Cloudinary upload failure')
+
+            def exists(self, name):
+                return name in self.files
+
+            def delete(self, name):
+                self.deleted.append(name)
+                self.files.pop(name, None)
+
+            def url(self, name):
+                return f'https://res.cloudinary.com/demo/image/upload/v1/media/{name}'
+
+        storage = FailingUploadStorage()
+        Profile.objects.filter(pk=self.profile.pk).update(profile_image='profile/existing.png')
+        self.profile.refresh_from_db()
+
+        with patch.object(Profile._meta.get_field('profile_image'), 'storage', storage):
+            res = self.client.post(
+                reverse('dashboard:profile'),
+                {
+                    'full_name': 'Vishal Kolate',
+                    'headline': 'Full Stack Developer',
+                    'location': 'Shevgaon, Maharashtra',
+                    'career_objective': 'Build responsive web applications.',
+                    'profile_image': make_test_image('new_avatar.png'),
+                    'is_active': True,
+                },
+            )
+            self.assertEqual(res.status_code, 200)
+            self.assertContains(res, 'Media upload to storage failed.')
+
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.profile_image.name, 'profile/existing.png')
+        self.assertEqual(storage.deleted, [])
+        self.assertIn('profile/existing.png', storage.files)

@@ -5,11 +5,13 @@ Supports both image files (ImageField) and raw documents such as PDF resumes (Fi
 providing full compatibility with Django 4.2+ STORAGES configuration.
 """
 
+import logging
 import mimetypes
 import posixpath
 import urllib.error
 import urllib.request
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 import cloudinary
 import cloudinary.api
@@ -21,6 +23,8 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.files.base import ContentFile
 from django.core.files.storage import Storage
 from django.utils.deconstruct import deconstructible
+
+logger = logging.getLogger(__name__)
 
 IMAGE_EXTENSIONS = {
     '.jpg',
@@ -77,6 +81,19 @@ class CloudinaryMediaStorage(Storage):
                 secure=True,
             )
             return
+
+        cloudinary_url = getattr(settings, 'CLOUDINARY_URL', '') or ''
+        if cloudinary_url:
+            parsed = urlparse(cloudinary_url)
+            if parsed.hostname and parsed.username and parsed.password:
+                cloudinary.config(
+                    cloud_name=parsed.hostname.strip(),
+                    api_key=unquote(parsed.username).strip(),
+                    api_secret=unquote(parsed.password).strip(),
+                    secure=True,
+                )
+                return
+
         cfg = cloudinary.config()
         if cfg.cloud_name and cfg.api_key and cfg.api_secret:
             return
@@ -117,7 +134,7 @@ class CloudinaryMediaStorage(Storage):
         public_id, resource_type, _ = self._resolve_resource(norm)
         if hasattr(content, 'seek'):
             content.seek(0)
-        cloudinary.uploader.upload(
+        result = cloudinary.uploader.upload(
             content,
             public_id=public_id,
             resource_type=resource_type,
@@ -126,17 +143,22 @@ class CloudinaryMediaStorage(Storage):
             unique_filename=False,
             use_filename=False,
         )
+        if isinstance(result, dict) and not (result.get('secure_url') or result.get('url')):
+            raise OSError(f'Cloudinary upload did not return a delivery URL for "{norm}".')
         return norm
 
     def delete(self, name):
         if not name:
             return
         public_id, resource_type, _ = self._resolve_resource(name)
-        cloudinary.uploader.destroy(
-            public_id,
-            resource_type=resource_type,
-            invalidate=True,
-        )
+        try:
+            cloudinary.uploader.destroy(
+                public_id,
+                resource_type=resource_type,
+                invalidate=True,
+            )
+        except cloudinary.exceptions.NotFound:
+            return
 
     def exists(self, name):
         if not name:
@@ -146,6 +168,9 @@ class CloudinaryMediaStorage(Storage):
             cloudinary.api.resource(public_id, resource_type=resource_type)
             return True
         except cloudinary.exceptions.NotFound:
+            return False
+        except cloudinary.exceptions.Error as exc:
+            logger.warning('Cloudinary exists() check failed for "%s": %s', name, exc)
             return False
 
     def size(self, name):
@@ -161,7 +186,10 @@ class CloudinaryMediaStorage(Storage):
     def url(self, name):
         if not name:
             return ''
-        public_id, resource_type, fmt = self._resolve_resource(name)
+        raw_name = str(name).strip()
+        if raw_name.startswith(('http://', 'https://')):
+            return raw_name.replace('http://', 'https://', 1) if raw_name.startswith('http://') else raw_name
+        public_id, resource_type, fmt = self._resolve_resource(raw_name)
         options = {
             'resource_type': resource_type,
             'type': 'upload',

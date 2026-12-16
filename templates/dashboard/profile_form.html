@@ -88,12 +88,13 @@
                 <h3 class="h6 fw-bold mb-3 pb-2 border-bottom border-secondary border-opacity-25">Profile Photo</h3>
                 <div class="text-center mb-3">
                     <img id="profileImagePreview"
-                         src="{% if profile and profile.profile_image %}{{ profile.profile_image.url }}{% endif %}"
+                         src="{{ profile_image_url }}"
                          alt="Profile preview"
-                         class="rounded-circle object-fit-cover border border-info border-opacity-50 {% if not profile or not profile.profile_image %}d-none{% endif %}"
+                         data-fallback-hide="profileImageFallback"
+                         class="rounded-circle object-fit-cover border border-info border-opacity-50 {% if not profile_image_url %}d-none{% endif %}"
                          width="124" height="124">
                     <div id="profileImageFallback"
-                         class="rounded-circle bg-primary bg-opacity-10 text-info d-inline-flex align-items-center justify-content-center fw-bold fs-2 {% if profile and profile.profile_image %}d-none{% endif %}"
+                         class="rounded-circle bg-primary bg-opacity-10 text-info d-inline-flex align-items-center justify-content-center fw-bold fs-2 {% if profile_image_url %}d-none{% endif %}"
                          style="width: 124px; height: 124px;">
                         {{ profile.full_name|default:"VK"|slice:":1" }}
                     </div>
@@ -108,12 +109,12 @@
             <!-- Resume PDF Card -->
             <div class="dash-card p-4">
                 <h3 class="h6 fw-bold mb-3 pb-2 border-bottom border-secondary border-opacity-25">Resume (PDF)</h3>
-                {% if profile and profile.resume %}
+                {% if profile_resume_url %}
                     <div class="border border-secondary border-opacity-25 rounded p-2 px-3 d-flex align-items-center justify-content-between mb-3">
                         <span class="small text-truncate me-2">
                             <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>Current Resume
                         </span>
-                        <a href="{{ profile.resume.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm rounded-pill flex-shrink-0">
+                        <a href="{{ profile_resume_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info btn-sm rounded-pill flex-shrink-0">
                             View PDF
                         </a>
                     </div>

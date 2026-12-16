@@ -1,5 +1,34 @@
 // Vishal Kolate – Art-Directed Portfolio Interactive Scripts
 
+(function () {
+    const DEFAULT_PORTRAIT_URL = '/static/images/default-profile.svg';
+
+    function applyProfileImageFallback(img) {
+        if (!img || !img.matches || !img.matches('img[data-fallback-default="1"]')) return;
+        if (img.dataset.fallbackApplied === '1') return;
+        img.dataset.fallbackApplied = '1';
+        img.classList.add('hero-frame-img--default');
+        if (img.dataset.fallbackAlt) {
+            img.alt = img.dataset.fallbackAlt;
+        }
+        img.src = DEFAULT_PORTRAIT_URL;
+    }
+
+    document.addEventListener(
+        'error',
+        (event) => {
+            applyProfileImageFallback(event.target);
+        },
+        true
+    );
+
+    document.querySelectorAll('img[data-fallback-default="1"]').forEach((img) => {
+        if (img.complete && img.naturalWidth === 0) {
+            applyProfileImageFallback(img);
+        }
+    });
+})();
+
 $(function () {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const $navbar = $('#portfolioNavbar');

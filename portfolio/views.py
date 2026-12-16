@@ -10,6 +10,8 @@ from django.contrib import messages
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import redirect, render
 
+from dashboard.utils import safe_file_url
+
 from .forms import ContactForm
 from .models import (
     CareerRole,
@@ -97,6 +99,7 @@ def _get_portfolio_context(contact_form=None):
 
     return {
         'profile': profile,
+        'profile_image_url': safe_file_url(profile.profile_image) if profile else '',
         'skill_groups': _build_skill_groups(),
         'career_roles': list(CareerRole.objects.filter(is_active=True)),
         'educations': list(Education.objects.all()),

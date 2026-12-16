@@ -2,10 +2,14 @@
 Django settings for Vishal Professional Portfolio project.
 """
 
+import logging
 import os
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
+
+_settings_logger = logging.getLogger('config.settings')
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -213,22 +217,37 @@ else:
 if _use_cloudinary:
     import cloudinary
 
-    if CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET:
+    _parsed_cloud_name = ''
+    _parsed_api_key = ''
+    _parsed_api_secret = ''
+    if CLOUDINARY_URL:
+        _parsed = urlparse(CLOUDINARY_URL)
+        _parsed_cloud_name = (_parsed.hostname or '').strip()
+        _parsed_api_key = unquote(_parsed.username or '').strip()
+        _parsed_api_secret = unquote(_parsed.password or '').strip()
+
+    _resolved_cloud_name = CLOUDINARY_CLOUD_NAME or _parsed_cloud_name
+    _resolved_api_key = CLOUDINARY_API_KEY or _parsed_api_key
+    _resolved_api_secret = CLOUDINARY_API_SECRET or _parsed_api_secret
+
+    if _resolved_cloud_name and _resolved_api_key and _resolved_api_secret:
         cloudinary.config(
-            cloud_name=CLOUDINARY_CLOUD_NAME,
-            api_key=CLOUDINARY_API_KEY,
-            api_secret=CLOUDINARY_API_SECRET,
+            cloud_name=_resolved_cloud_name,
+            api_key=_resolved_api_key,
+            api_secret=_resolved_api_secret,
             secure=True,
         )
     else:
         cloudinary.config(secure=True)
+        _cfg = cloudinary.config()
+        _resolved_cloud_name = _resolved_cloud_name or _cfg.cloud_name or ''
+        _resolved_api_key = _resolved_api_key or _cfg.api_key or ''
+        _resolved_api_secret = _resolved_api_secret or _cfg.api_secret or ''
 
-    _cfg = cloudinary.config()
-    _resolved_cloud_name = CLOUDINARY_CLOUD_NAME or _cfg.cloud_name or ''
     CLOUDINARY_STORAGE = {
         'CLOUD_NAME': _resolved_cloud_name,
-        'API_KEY': CLOUDINARY_API_KEY or _cfg.api_key or '',
-        'API_SECRET': CLOUDINARY_API_SECRET or _cfg.api_secret or '',
+        'API_KEY': _resolved_api_key,
+        'API_SECRET': _resolved_api_secret,
     }
     if _resolved_cloud_name:
         MEDIA_URL = f'https://res.cloudinary.com/{_resolved_cloud_name}/'
@@ -265,6 +284,12 @@ else:
     _default_storage = {
         'BACKEND': 'django.core.files.storage.FileSystemStorage',
     }
+    if not DEBUG:
+        _settings_logger.error(
+            'Cloudinary/S3 credentials are not configured while DEBUG=False. '
+            'Media uploads are falling back to ephemeral local FileSystemStorage and will be lost on restart/redeploy. '
+            'Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET (or CLOUDINARY_URL).'
+        )
 
 STORAGES = {
     'default': _default_storage,

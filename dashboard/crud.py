@@ -24,6 +24,7 @@ from .forms import (
     SkillForm,
     SocialLinkForm,
 )
+from .utils import safe_file_url
 
 
 def _badge(text, color='secondary'):
@@ -37,7 +38,7 @@ def _text(value, subtext=''):
 def _thumb(image_field, fallback_icon='bi-image'):
     return {
         'type': 'image',
-        'url': image_field.url if image_field else '',
+        'url': safe_file_url(image_field),
         'fallback_icon': fallback_icon,
     }
 

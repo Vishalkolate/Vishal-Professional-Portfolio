@@ -185,17 +185,18 @@
             </div>
             {% if active_profile %}
                 <div class="d-flex align-items-center gap-3 mb-3">
-                    {% if active_profile.profile_image %}
-                        <img src="{{ active_profile.profile_image.url }}"
+                    {% if active_profile_image_url %}
+                        <img src="{{ active_profile_image_url }}"
                              alt="{{ active_profile.full_name }}"
+                             data-fallback-hide="dashOverviewAvatarFallback"
                              class="rounded-circle object-fit-cover border border-info border-opacity-50"
                              width="68" height="68">
-                    {% else %}
-                        <div class="rounded-circle bg-primary bg-opacity-10 text-info d-flex align-items-center justify-content-center fw-bold fs-4"
-                             style="width: 68px; height: 68px;">
-                            {{ active_profile.full_name|slice:":1" }}
-                        </div>
                     {% endif %}
+                    <div id="dashOverviewAvatarFallback"
+                         class="rounded-circle bg-primary bg-opacity-10 text-info d-flex align-items-center justify-content-center fw-bold fs-4 {% if active_profile_image_url %}d-none{% endif %}"
+                         style="width: 68px; height: 68px;">
+                        {{ active_profile.full_name|slice:":1" }}
+                    </div>
                     <div>
                         <h4 class="h6 fw-bold mb-0">{{ active_profile.full_name }}</h4>
                         <div class="text-info small fw-medium">{{ active_profile.headline }}</div>
@@ -206,8 +207,8 @@
                 </div>
                 <p class="small text-secondary mb-3">{{ active_profile.career_objective }}</p>
                 <div class="d-flex flex-wrap gap-2 pt-3 border-top border-secondary border-opacity-25">
-                    {% if active_profile.resume %}
-                        <a href="{{ active_profile.resume.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill">
+                    {% if active_profile_resume_url %}
+                        <a href="{{ active_profile_resume_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill">
                             <i class="bi bi-file-earmark-pdf me-1"></i>View Resume PDF
                         </a>
                     {% else %}
