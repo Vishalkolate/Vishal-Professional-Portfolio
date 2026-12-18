@@ -5,6 +5,7 @@ Tests for the public single-page portfolio, resume download, and contact form.
 import io
 import shutil
 import tempfile
+import urllib.error
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -159,7 +160,29 @@ class PublicPortfolioTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Content-Type'], 'application/pdf')
         self.assertIn('attachment;', response['Content-Disposition'])
+        self.assertIn('Vishal_Kolate_Resume.pdf', response['Content-Disposition'])
+        self.assertEqual(response['Cache-Control'], 'no-store, max-age=0')
         response.close()
+
+    def test_resume_download_missing_or_blocked_file_handling(self):
+        with patch.object(self.profile.resume.storage, '_open', side_effect=FileNotFoundError('missing.pdf')):
+            res_missing = self.client.get(reverse('portfolio:download_resume'))
+            self.assertEqual(res_missing.status_code, 404)
+
+        with patch.object(
+            self.profile.resume.storage,
+            '_open',
+            side_effect=OSError('Failed to read from Cloudinary: HTTP 401 (deny or ACL failure)'),
+        ):
+            res_unavailable = self.client.get(reverse('portfolio:download_resume'))
+            self.assertEqual(res_unavailable.status_code, 503)
+            self.assertEqual(res_unavailable['Cache-Control'], 'no-store, max-age=0')
+
+        self.profile.resume = ''
+        self.profile.save(update_fields=['resume'])
+        res_empty = self.client.get(reverse('portfolio:download_resume'))
+        self.assertEqual(res_empty.status_code, 302)
+        self.assertEqual(res_empty.url, '/#hero')
 
     def test_contact_form_saves_to_mysql_and_appears_in_dashboard(self):
         res = self.client.post(
@@ -444,6 +467,56 @@ class CloudMediaStorageTests(TestCase):
                 resource_type='image',
                 invalidate=True,
             )
+
+    @override_settings(
+        CLOUDINARY_STORAGE={
+            'CLOUD_NAME': 'demo-cloud',
+            'API_KEY': 'demo-key',
+            'API_SECRET': 'demo-secret',
+        },
+        CLOUDINARY_MEDIA_PREFIX='media',
+    )
+    def test_cloudinary_pdf_open_falls_back_to_signed_download_on_401(self):
+        storage = CloudinaryMediaStorage()
+        mock_resp = MagicMock()
+        mock_resp.read.return_value = b'%PDF-1.7 signed fallback'
+        mock_cm = MagicMock()
+        mock_cm.__enter__.return_value = mock_resp
+        mock_cm.__exit__.return_value = False
+
+        http_401 = urllib.error.HTTPError(
+            url='https://res.cloudinary.com/demo-cloud/raw/upload/v1/media/resume/cv.pdf',
+            code=401,
+            msg='Unauthorized',
+            hdrs={'X-Cld-Error': 'deny or ACL failure'},
+            fp=None,
+        )
+
+        requested_urls = []
+
+        def fake_urlopen(req, timeout=20):
+            target = req.full_url if hasattr(req, 'full_url') else str(req)
+            requested_urls.append(target)
+            if 'res.cloudinary.com' in target:
+                raise http_401
+            return mock_cm
+
+        with patch('config.storage.urllib.request.urlopen', side_effect=fake_urlopen):
+            opened = storage._open('resume/cv.pdf', 'rb')
+            self.assertEqual(opened.read(), b'%PDF-1.7 signed fallback')
+
+        self.assertEqual(len(requested_urls), 2)
+        self.assertIn('res.cloudinary.com/demo-cloud/raw/upload/', requested_urls[0])
+        self.assertIn('api.cloudinary.com/v1_1/demo-cloud/raw/download', requested_urls[1])
+        self.assertIn('signature=', requested_urls[1])
+
+        # If signed download also fails with 401, OSError is raised without exposing credentials
+        with patch('config.storage.urllib.request.urlopen', side_effect=http_401):
+            with self.assertRaises(OSError) as ctx:
+                storage._open('resume/cv.pdf', 'rb')
+            self.assertIn('HTTP 401', str(ctx.exception))
+            self.assertNotIn('demo-secret', str(ctx.exception))
+            self.assertNotIn('demo-key', str(ctx.exception))
 
     @override_settings(DEBUG=False, STORAGES={'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'}, 'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'}})
     def test_deploy_check_warns_for_local_media_in_production(self):

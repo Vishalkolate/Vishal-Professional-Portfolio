@@ -2,12 +2,14 @@
 Views for the single-page public portfolio website.
 """
 
+import logging
+import re
 import time
 from collections import OrderedDict
 from pathlib import Path
 
 from django.contrib import messages
-from django.http import FileResponse, Http404, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 
 from dashboard.utils import safe_file_url
@@ -43,6 +45,7 @@ SOCIAL_DEFAULT_ICONS = {
 }
 
 MIN_RESUBMIT_SECONDS = 10
+logger = logging.getLogger(__name__)
 
 
 def _build_skill_groups():
@@ -163,21 +166,32 @@ def download_resume(request):
         return redirect('/#hero')
 
     try:
-        if not profile.resume.storage.exists(profile.resume.name):
-            raise Http404('Resume file not found.')
         file_handle = profile.resume.open('rb')
-    except Http404:
-        raise
+    except FileNotFoundError as exc:
+        logger.warning('Resume file "%s" was not found in storage.', profile.resume.name)
+        raise Http404('Resume file not found.') from exc
     except Exception as exc:
-        raise Http404('Unable to access resume file.') from exc
+        logger.error('Failed to access resume "%s" from storage: %s', profile.resume.name, exc)
+        response = HttpResponse(
+            'Resume download is temporarily unavailable. Please try again later.',
+            status=503,
+            content_type='text/plain; charset=utf-8',
+        )
+        response['Cache-Control'] = 'no-store, max-age=0'
+        return response
 
-    safe_name = f"{profile.full_name.replace(' ', '_')}_Resume.pdf"
-    if Path(profile.resume.name).suffix.lower() != '.pdf':
+    ext = Path(profile.resume.name).suffix.lower()
+    if ext == '.pdf':
+        clean_stem = re.sub(r'[^A-Za-z0-9._-]+', '_', (profile.full_name or '').strip()).strip('._') or 'Resume'
+        safe_name = f'{clean_stem}_Resume.pdf'
+    else:
         safe_name = Path(profile.resume.name).name
 
-    return FileResponse(
+    response = FileResponse(
         file_handle,
         as_attachment=True,
         filename=safe_name,
         content_type='application/pdf',
     )
+    response['Cache-Control'] = 'no-store, max-age=0'
+    return response

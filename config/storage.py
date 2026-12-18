@@ -112,6 +112,46 @@ class CloudinaryMediaStorage(Storage):
             return stem, 'image', fmt
         return full_path, 'raw', None
 
+    @staticmethod
+    def _fetch_url_bytes(url):
+        """Download bytes from a Cloudinary delivery URL with a safe User-Agent."""
+        request = urllib.request.Request(
+            url,
+            headers={'User-Agent': 'Mozilla/5.0 (compatible; PortfolioMediaStorage/1.0)'},
+        )
+        with urllib.request.urlopen(request, timeout=20) as resp:
+            return resp.read()
+
+    def _open_via_signed_download(self, name):
+        """Fallback to Cloudinary's signed API download endpoint when CDN delivery is restricted."""
+        self._ensure_configured()
+        public_id, resource_type, fmt = self._resolve_resource(name)
+        signed_url = cloudinary.utils.private_download_url(
+            public_id,
+            fmt or None,
+            resource_type=resource_type,
+            type='upload',
+        )
+        try:
+            data = self._fetch_url_bytes(signed_url)
+        except urllib.error.HTTPError as exc:
+            cld_err = exc.headers.get('X-Cld-Error', '') if exc.headers else ''
+            logger.error(
+                'Cloudinary signed download failed for "%s": HTTP %s (%s).',
+                name,
+                exc.code,
+                cld_err or 'no X-Cld-Error',
+            )
+            if exc.code == 404:
+                raise FileNotFoundError(name) from exc
+            raise OSError(
+                f'Failed to read "{name}" from Cloudinary: HTTP {exc.code}'
+                + (f' ({cld_err})' if cld_err else '')
+            ) from exc
+        except urllib.error.URLError as exc:
+            raise OSError(f'Failed to connect to Cloudinary for "{name}": {exc.reason}') from exc
+        return ContentFile(data, name=_normalize_name(name))
+
     def _open(self, name, mode='rb'):
         if 'w' in mode or 'a' in mode or '+' in mode:
             raise NotImplementedError('CloudinaryMediaStorage only supports read mode in open().')
@@ -119,12 +159,29 @@ class CloudinaryMediaStorage(Storage):
         if not file_url:
             raise FileNotFoundError(name)
         try:
-            with urllib.request.urlopen(file_url, timeout=20) as resp:
-                data = resp.read()
+            data = self._fetch_url_bytes(file_url)
         except urllib.error.HTTPError as exc:
+            cld_err = exc.headers.get('X-Cld-Error', '') if exc.headers else ''
             if exc.code == 404:
                 raise FileNotFoundError(name) from exc
-            raise OSError(f'Failed to read "{name}" from Cloudinary: HTTP {exc.code}') from exc
+            if exc.code in (401, 403) and not str(name).strip().startswith(('http://', 'https://')):
+                logger.warning(
+                    'Cloudinary CDN returned HTTP %s (%s) for "%s"; attempting signed download.',
+                    exc.code,
+                    cld_err or 'no X-Cld-Error',
+                    name,
+                )
+                return self._open_via_signed_download(name)
+            logger.error(
+                'Cloudinary returned HTTP %s (%s) for "%s".',
+                exc.code,
+                cld_err or 'no X-Cld-Error',
+                name,
+            )
+            raise OSError(
+                f'Failed to read "{name}" from Cloudinary: HTTP {exc.code}'
+                + (f' ({cld_err})' if cld_err else '')
+            ) from exc
         except urllib.error.URLError as exc:
             raise OSError(f'Failed to connect to Cloudinary for "{name}": {exc.reason}') from exc
         return ContentFile(data, name=_normalize_name(name))
